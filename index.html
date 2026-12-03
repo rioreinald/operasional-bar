@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Stok Harian Operasional v9</title>
+  <title>Laporan Stok Operasional v10 · Stok Harian & Stok Gudang</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -22,12 +22,12 @@
         min-width: 155px !important;
       }
       table.stock-table .col-num {
-        width: 82px !important;
-        min-width: 82px !important;
+        width: 86px !important;
+        min-width: 86px !important;
       }
       table.stock-table .col-status {
-        width: 84px !important;
-        min-width: 84px !important;
+        width: 88px !important;
+        min-width: 88px !important;
       }
       table.stock-table .col-del {
         width: 64px !important;
@@ -97,14 +97,14 @@
 
   <div class="max-w-7xl mx-auto space-y-5">
     
-    <!-- BAR NAVIGASI & AKSI -->
+    <!-- BAR NAVIGASI PAGE & AKSI -->
     <div class="no-print bg-white p-4 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-3">
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v9 · Edit Kategori & Barang di Fitur + Hapus Item</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v10 · Page Terpisah</span>
         </div>
-        <p class="text-xs text-slate-500 mt-0.5">Ubah kategori & nama barang lewat menu fitur, hapus barang/item, edit stok & limit di tabel, lalu download PNG atau cetak</p>
+        <p class="text-xs text-slate-500 mt-0.5">Beralih antara halaman <strong>Stok Harian</strong> dan <strong>Stok Gudang</strong>, lalu download PNG atau cetak</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <button onclick="openAddModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
@@ -114,7 +114,7 @@
           <i class="fa-solid fa-boxes-stacked"></i> Hapus Barang
         </button>
         <button onclick="openCategoryModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
-          <i class="fa-solid fa-layer-group"></i> Kelola / Hapus Kategori
+          <i class="fa-solid fa-layer-group"></i> Kelola Kategori
         </button>
         <button onclick="resetData()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-rotate-left"></i> Reset
@@ -128,15 +128,25 @@
       </div>
     </div>
 
+    <!-- SWITCHER PAGE: STOK HARIAN vs STOK GUDANG -->
+    <div class="no-print bg-white p-2 rounded-xl shadow-sm border border-slate-200 grid grid-cols-2 gap-2">
+      <button id="tabStokHarian" onclick="switchPage('harian')" class="px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow">
+        <i class="fa-solid fa-calendar-day"></i> Page Stok Harian (Gudang & Bar)
+      </button>
+      <button id="tabStokGudang" onclick="switchPage('gudang')" class="px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200">
+        <i class="fa-solid fa-warehouse"></i> Page Stok Gudang
+      </button>
+    </div>
+
     <!-- AREA LAPORAN DITANGKAP SEBAGAI GAMBAR -->
     <div id="captureArea" class="bg-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-xl space-y-5 border border-slate-200">
       
       <!-- HEADER LAPORAN -->
       <div class="border-b pb-4 flex flex-col md:flex-row justify-between md:items-end gap-2">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v9</span>
-          <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900">LAPORAN STOK HARIAN OPERASIONAL</h2>
-          <p class="text-sm text-slate-500 font-medium">Area Gudang & Bar</p>
+          <span id="pageBadge" class="text-xs font-bold uppercase tracking-wider text-blue-600">Page · Stok Harian Operasional</span>
+          <h2 id="pageTitle" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900">LAPORAN STOK HARIAN OPERASIONAL</h2>
+          <p id="pageSubtitle" class="text-sm text-slate-500 font-medium">Rekap Stok Gudang & Bar</p>
         </div>
         <div class="text-left md:text-right">
           <span class="inline-block px-3 py-1 bg-slate-100 text-slate-700 font-semibold text-sm rounded-md border border-slate-300">
@@ -169,17 +179,9 @@
 
       <!-- TABEL REKAP UTAMA -->
       <div class="table-scroll-wrap overflow-x-auto rounded-lg border border-slate-200">
-        <table class="stock-table w-full text-left text-sm min-w-[760px]">
-          <thead class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
-            <tr>
-              <th class="col-cat p-3 w-44">Kategori</th>
-              <th class="col-name p-3">Nama Barang</th>
-              <th class="col-num p-3 text-center w-32">Stok Gudang</th>
-              <th class="col-num p-3 text-center w-32">Stok Bar</th>
-              <th class="col-num p-3 text-center w-32">Limit Terendah</th>
-              <th class="col-status p-3 text-center w-32">Status</th>
-              <th class="col-del no-print p-3 text-center w-24">Aksi</th>
-            </tr>
+        <table class="stock-table w-full text-left text-sm min-w-[720px]">
+          <thead id="stockTableHead" class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
+            <!-- Header tabel di-render sesuai page aktif -->
           </thead>
           <tbody id="stockTableBody" class="divide-y divide-slate-200">
             <!-- Data di-render lewat JavaScript -->
@@ -189,7 +191,7 @@
 
       <!-- CATATAN FOOTER -->
       <div class="pt-4 border-t text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1">
-        <p>* Kategori dan Nama Barang diedit atau dihapus melalui menu fitur. Stok Gudang, Stok Bar, dan Limit Terendah dapat diedit langsung di tabel.</p>
+        <p id="pageFooterNote">* Page Stok Harian menampilkan Gudang & Bar; Page Stok Gudang fokus pada stok Gudang.</p>
         <p>Laporan Sistem Operasional Coffee & Bar</p>
       </div>
 
@@ -311,7 +313,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stok_harian_29sep2026_v9";
+    const STORAGE_KEY = "stok_harian_29sep2026_v10";
+    let activePage = "harian"; // "harian" | "gudang"
 
     const defaultData = [
       // Powder
@@ -380,6 +383,63 @@
       } catch (e) {}
     }
 
+    function switchPage(pageName) {
+      activePage = pageName === "gudang" ? "gudang" : "harian";
+
+      const btnHarian = document.getElementById("tabStokHarian");
+      const btnGudang = document.getElementById("tabStokGudang");
+      const badge = document.getElementById("pageBadge");
+      const title = document.getElementById("pageTitle");
+      const subtitle = document.getElementById("pageSubtitle");
+      const note = document.getElementById("pageFooterNote");
+
+      if (activePage === "gudang") {
+        btnGudang.className = "px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow";
+        btnHarian.className = "px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200";
+        badge.textContent = "Page · Stok Gudang";
+        title.textContent = "LAPORAN STOK GUDANG";
+        subtitle.textContent = "Khusus Inventori & Stok Area Gudang";
+        note.textContent = "* Page Stok Gudang menampilkan stok Gudang, limit terendah, dan status. Untuk melihat/mengedit stok Bar, buka Page Stok Harian.";
+      } else {
+        btnHarian.className = "px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow";
+        btnGudang.className = "px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200";
+        badge.textContent = "Page · Stok Harian Operasional";
+        title.textContent = "LAPORAN STOK HARIAN OPERASIONAL";
+        subtitle.textContent = "Rekap Stok Gudang & Bar";
+        note.textContent = "* Page Stok Harian menampilkan Gudang & Bar. Untuk fokus khusus Gudang saja, buka Page Stok Gudang.";
+      }
+
+      renderTable();
+    }
+
+    function renderTableHeader() {
+      const thead = document.getElementById("stockTableHead");
+      if (activePage === "gudang") {
+        thead.innerHTML = `
+          <tr>
+            <th class="col-cat p-3 w-44">Kategori</th>
+            <th class="col-name p-3">Nama Barang</th>
+            <th class="col-num p-3 text-center w-36">Stok Gudang</th>
+            <th class="col-num p-3 text-center w-36">Limit Terendah</th>
+            <th class="col-status p-3 text-center w-36">Status Gudang</th>
+            <th class="col-del no-print p-3 text-center w-24">Aksi</th>
+          </tr>
+        `;
+      } else {
+        thead.innerHTML = `
+          <tr>
+            <th class="col-cat p-3 w-44">Kategori</th>
+            <th class="col-name p-3">Nama Barang</th>
+            <th class="col-num p-3 text-center w-32">Stok Gudang</th>
+            <th class="col-num p-3 text-center w-32">Stok Bar</th>
+            <th class="col-num p-3 text-center w-32">Limit Terendah</th>
+            <th class="col-status p-3 text-center w-32">Status</th>
+            <th class="col-del no-print p-3 text-center w-24">Aksi</th>
+          </tr>
+        `;
+      }
+    }
+
     function extractNumericValue(val) {
       if (typeof val === "number") return Number.isFinite(val) ? val : null;
       const str = String(val).trim();
@@ -439,6 +499,7 @@
     }
 
     function renderTable() {
+      renderTableHeader();
       syncCategoryOptions();
       const tbody = document.getElementById("stockTableBody");
       const search = document.getElementById("searchInput").value.toLowerCase().trim();
@@ -456,6 +517,15 @@
 
         const statusBadge = getStatusBadge(item);
 
+        const barCellHtml = activePage === "harian" ? `
+          <td class="col-num p-2.5 text-center">
+            <input type="text" value="${escapeAttr(item.bar)}" onchange="updateField(${index}, 'bar', this.value)"
+              title="Edit stok bar secara bebas"
+              class="editable-stock w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
+            <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(item.bar)}</span>
+          </td>
+        ` : "";
+
         const row = document.createElement("tr");
         row.className = "hover:bg-slate-50 transition";
         row.innerHTML = `
@@ -467,12 +537,7 @@
               class="editable-stock w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
             <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(item.gudang)}</span>
           </td>
-          <td class="col-num p-2.5 text-center">
-            <input type="text" value="${escapeAttr(item.bar)}" onchange="updateField(${index}, 'bar', this.value)"
-              title="Edit stok bar secara bebas"
-              class="editable-stock w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
-            <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(item.bar)}</span>
-          </td>
+          ${barCellHtml}
           <td class="col-num p-2.5 text-center">
             <input type="number" step="any" min="0" value="${escapeAttr(item.minLimit)}" onchange="updateField(${index}, 'minLimit', this.value)"
               title="Edit batas limit terendah item ini"
@@ -739,8 +804,9 @@
           scrollY: 0
         });
 
+        const prefix = activePage === "gudang" ? "Stok_Gudang" : "Stok_Harian";
         const link = document.createElement("a");
-        link.download = "Laporan_Stok_29Sep2026_Full.png";
+        link.download = `Laporan_${prefix}_29Sep2026_Full.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
       } catch (err) {
@@ -755,7 +821,7 @@
     }
 
     // Initial render
-    renderTable();
+    switchPage("harian");
   </script>
 </body>
 </html>
