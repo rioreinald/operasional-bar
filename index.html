@@ -24,9 +24,12 @@
     <div class="no-print bg-white p-4 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-4">
       <div>
         <h1 class="text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-        <p class="text-xs text-slate-500">Edit data stok lalu cetak/download sebagai gambar PNG</p>
+        <p class="text-xs text-slate-500">Edit nama kategori, stok, tambah item baru, lalu download PNG atau cetak</p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openAddModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-plus"></i> Tambah Barang
+        </button>
         <button onclick="resetData()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-lg transition flex items-center gap-2">
           <i class="fa-solid fa-rotate-left"></i> Reset
         </button>
@@ -60,17 +63,15 @@
       <div class="no-print flex flex-col md:flex-row gap-3 justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
         <div class="relative w-full md:w-64">
           <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
-          <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari nama barang..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-md border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari nama barang atau kategori..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-md border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
         </div>
-        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+        <div class="flex flex-wrap gap-2 w-full md:w-auto items-center">
           <select id="categoryFilter" onchange="renderTable()" class="px-3 py-1.5 text-sm rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <option value="ALL">Semua Kategori</option>
-            <option value="Powder">Powder</option>
-            <option value="Vicenza">Vicenza</option>
-            <option value="Syrup Drip">Syrup Drip</option>
-            <option value="Saos">Saos</option>
-            <option value="Non-Food">Non-Food</option>
+            <!-- Diisi otomatis lewat JS -->
           </select>
+          <button onclick="openAddModal()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold rounded-md transition">
+            + Item Baru
+          </button>
         </div>
       </div>
 
@@ -79,11 +80,12 @@
         <table class="w-full text-left text-sm">
           <thead class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
             <tr>
-              <th class="p-3">Kategori</th>
+              <th class="p-3 w-44">Kategori</th>
               <th class="p-3">Nama Barang</th>
               <th class="p-3 text-center w-36">Stok Gudang</th>
               <th class="p-3 text-center w-36">Stok Bar</th>
-              <th class="p-3 text-center">Status</th>
+              <th class="p-3 text-center w-28">Status</th>
+              <th class="no-print p-3 text-center w-16">Aksi</th>
             </tr>
           </thead>
           <tbody id="stockTableBody" class="divide-y divide-slate-200">
@@ -93,98 +95,253 @@
       </div>
 
       <!-- CATATAN FOOTER -->
-      <div class="pt-4 border-t text-xs text-slate-500 flex justify-between items-center">
-        <p>* Ketuk angka pada kolom Gudang / Bar untuk mengedit stok secara langsung.</p>
+      <div class="pt-4 border-t text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1">
+        <p>* Ketuk langsung pada kolom Kategori, Nama Barang, Gudang, atau Bar untuk mengedit.</p>
         <p>Laporan Sistem Operasional Coffee & Bar</p>
       </div>
 
     </div>
   </div>
 
+  <!-- MODAL TAMBAH ITEM BARANG -->
+  <div id="addModal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="text-lg font-bold text-slate-900">Tambah Item Barang Baru</h3>
+        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-700">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <form id="addItemForm" onsubmit="addItem(event)" class="space-y-4 text-sm">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
+          <input type="text" id="newCat" list="categorySuggestions" required placeholder="Contoh: Powder, Syrup Drip, atau kategori baru" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <datalist id="categorySuggestions"></datalist>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Nama Barang</label>
+          <input type="text" id="newName" required placeholder="Contoh: Matcha Latte / Cup 14oz" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Stok Gudang</label>
+            <input type="text" id="newGudang" value="0" required placeholder="Contoh: 5 atau 2 btl" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Stok Bar</label>
+            <input type="text" id="newBar" value="0 gr" required placeholder="Contoh: 500 gr atau 250 ml" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeAddModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-lg transition">Batal</button>
+          <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow transition">Simpan Barang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
+    const STORAGE_KEY = "stok_harian_29sep2026_v2";
+
     const defaultData = [
       // Powder
-      { cat: "Powder", name: "Matcha", gudang: 8, bar: "373.8 gr", status: "normal" },
-      { cat: "Powder", name: "Coklat", gudang: 8, bar: "627.5 gr", status: "normal" },
-      { cat: "Powder", name: "Red Velvet", gudang: 3, bar: "1058 gr", status: "normal" },
-      { cat: "Powder", name: "Taro", gudang: 1, bar: "987.5 gr", status: "warning" },
-      { cat: "Powder", name: "Vanilla", gudang: 2, bar: "1102 gr", status: "normal" },
-      { cat: "Powder", name: "Lemon Tea", gudang: 3, bar: "1679 gr", status: "normal" },
-      { cat: "Powder", name: "Leci Tea", gudang: 7, bar: "1377 gr", status: "normal" },
-      { cat: "Powder", name: "Cheese Cream", gudang: 8, bar: "4875 gr", status: "normal" },
+      { cat: "Powder", name: "Matcha", gudang: 8, bar: "373.8 gr" },
+      { cat: "Powder", name: "Coklat", gudang: 8, bar: "627.5 gr" },
+      { cat: "Powder", name: "Red Velvet", gudang: 3, bar: "1058 gr" },
+      { cat: "Powder", name: "Taro", gudang: 1, bar: "987.5 gr" },
+      { cat: "Powder", name: "Vanilla", gudang: 2, bar: "1102 gr" },
+      { cat: "Powder", name: "Lemon Tea", gudang: 3, bar: "1679 gr" },
+      { cat: "Powder", name: "Leci Tea", gudang: 7, bar: "1377 gr" },
+      { cat: "Powder", name: "Cheese Cream", gudang: 8, bar: "4875 gr" },
       // Vicenza
-      { cat: "Vicenza", name: "Lemon", gudang: 8, bar: "720 gr", status: "normal" },
-      { cat: "Vicenza", name: "Stroberi", gudang: 3, bar: "237.1 gr", status: "normal" },
-      { cat: "Vicenza", name: "Orange", gudang: 6, bar: "786.5 gr", status: "normal" },
-      { cat: "Vicenza", name: "Leci", gudang: 3, bar: "112.3 kg", status: "normal" },
-      { cat: "Vicenza", name: "Manggo", gudang: 5, bar: "443 gr", status: "normal" },
+      { cat: "Vicenza", name: "Lemon", gudang: 8, bar: "720 gr" },
+      { cat: "Vicenza", name: "Stroberi", gudang: 3, bar: "237.1 gr" },
+      { cat: "Vicenza", name: "Orange", gudang: 6, bar: "786.5 gr" },
+      { cat: "Vicenza", name: "Leci", gudang: 3, bar: "112.3 kg" },
+      { cat: "Vicenza", name: "Manggo", gudang: 5, bar: "443 gr" },
       // Syrup Drip
-      { cat: "Syrup Drip", name: "Pistachio", gudang: 2, bar: "307.6 ml", status: "normal" },
-      { cat: "Syrup Drip", name: "Butterscotch", gudang: 1, bar: "453.5 ml", status: "warning" },
-      { cat: "Syrup Drip", name: "Pandan", gudang: 1, bar: "546.5 ml", status: "warning" },
-      { cat: "Syrup Drip", name: "Raisin", gudang: 1, bar: "388.2 ml", status: "warning" },
-      { cat: "Syrup Drip", name: "Vanilla", gudang: 1, bar: "407.4 ml", status: "warning" },
-      { cat: "Syrup Drip", name: "Blueberry", gudang: 1, bar: "342.6 ml", status: "warning" },
-      { cat: "Syrup Drip", name: "Peach", gudang: 0, bar: "760 ml", status: "danger" },
-      { cat: "Syrup Drip", name: "Hazelnut", gudang: 1, bar: "82.2 ml", status: "warning" },
-      { cat: "Syrup Drip", name: "Salted Caramel", gudang: 5, bar: "908.5 ml", status: "normal" },
+      { cat: "Syrup Drip", name: "Pistachio", gudang: 2, bar: "307.6 ml" },
+      { cat: "Syrup Drip", name: "Butterscotch", gudang: 1, bar: "453.5 ml" },
+      { cat: "Syrup Drip", name: "Pandan", gudang: 1, bar: "546.5 ml" },
+      { cat: "Syrup Drip", name: "Raisin", gudang: 1, bar: "388.2 ml" },
+      { cat: "Syrup Drip", name: "Vanilla", gudang: 1, bar: "407.4 ml" },
+      { cat: "Syrup Drip", name: "Blueberry", gudang: 1, bar: "342.6 ml" },
+      { cat: "Syrup Drip", name: "Peach", gudang: 0, bar: "760 ml" },
+      { cat: "Syrup Drip", name: "Hazelnut", gudang: 1, bar: "82.2 ml" },
+      { cat: "Syrup Drip", name: "Salted Caramel", gudang: 5, bar: "908.5 ml" },
       // Saos
-      { cat: "Saos", name: "Saos Caramel", gudang: "1 btl (2L)", bar: "200.1 L", status: "normal" },
-      { cat: "Saos", name: "Saos Butter", gudang: "2 btl (4L)", bar: "1910 L", status: "normal" },
-      { cat: "Saos", name: "Saos Stroberi", gudang: "2 btl (2L)", bar: "353.1 ml", status: "normal" },
+      { cat: "Saos", name: "Saos Caramel", gudang: "1 btl (2L)", bar: "200.1 L" },
+      { cat: "Saos", name: "Saos Butter", gudang: "2 btl (4L)", bar: "1910 L" },
+      { cat: "Saos", name: "Saos Stroberi", gudang: "2 btl (2L)", bar: "353.1 ml" },
       // Non-Food
-      { cat: "Non-Food", name: "Thermal Paper", gudang: "89 pcs", bar: "2 pcs", status: "normal" },
-      { cat: "Non-Food", name: "Baterai", gudang: "8 pcs", bar: "8 pcs", status: "normal" },
-      { cat: "Non-Food", name: "Cup Kopi", gudang: "4 roll", bar: "-", status: "normal" },
-      { cat: "Non-Food", name: "Cream Chargers", gudang: "-", bar: "13 pcs", status: "normal" }
+      { cat: "Non-Food", name: "Thermal Paper", gudang: "89 pcs", bar: "2 pcs" },
+      { cat: "Non-Food", name: "Baterai", gudang: "8 pcs", bar: "8 pcs" },
+      { cat: "Non-Food", name: "Cup Kopi", gudang: "4 roll", bar: "-" },
+      { cat: "Non-Food", name: "Cream Chargers", gudang: "-", bar: "13 pcs" }
     ];
 
-    let currentData = JSON.parse(JSON.stringify(defaultData));
+    function loadSavedData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(defaultData));
+    }
+
+    let currentData = loadSavedData();
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
+      } catch (e) {}
+    }
+
+    function syncCategoryOptions() {
+      const select = document.getElementById("categoryFilter");
+      const datalist = document.getElementById("categorySuggestions");
+      const prevSelected = select.value || "ALL";
+
+      const uniqueCats = [...new Set(currentData.map(item => (item.cat || "").trim()).filter(Boolean))];
+
+      select.innerHTML = `<option value="ALL">Semua Kategori</option>` +
+        uniqueCats.map(cat => `<option value="${escapeAttr(cat)}">${escapeHtml(cat)}</option>`).join("");
+
+      if ([...select.options].some(opt => opt.value === prevSelected)) {
+        select.value = prevSelected;
+      } else {
+        select.value = "ALL";
+      }
+
+      datalist.innerHTML = uniqueCats.map(cat => `<option value="${escapeAttr(cat)}"></option>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, "&quot;");
+    }
 
     function renderTable() {
+      syncCategoryOptions();
       const tbody = document.getElementById("stockTableBody");
-      const search = document.getElementById("searchInput").value.toLowerCase();
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
       const catFilter = document.getElementById("categoryFilter").value;
 
       tbody.innerHTML = "";
 
       currentData.forEach((item, index) => {
         if (catFilter !== "ALL" && item.cat !== catFilter) return;
-        if (search && !item.name.toLowerCase().includes(search)) return;
+        if (
+          search &&
+          !String(item.name).toLowerCase().includes(search) &&
+          !String(item.cat).toLowerCase().includes(search)
+        ) return;
 
         let statusBadge = `<span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded">Aman</span>`;
-        if (item.gudang == 0 || item.gudang === "0") {
+        if (item.gudang == 0 || String(item.gudang).trim() === "0") {
           statusBadge = `<span class="px-2 py-1 bg-rose-100 text-rose-800 text-xs font-semibold rounded">Habis</span>`;
-        } else if (item.gudang == 1 || item.gudang === "1") {
+        } else if (item.gudang == 1 || String(item.gudang).trim() === "1") {
           statusBadge = `<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded">Kritis</span>`;
         }
 
         const row = document.createElement("tr");
         row.className = "hover:bg-slate-50 transition";
         row.innerHTML = `
-          <td class="p-3 font-semibold text-slate-600">${item.cat}</td>
-          <td class="p-3 font-bold text-slate-800">${item.name}</td>
+          <td class="p-3">
+            <input type="text" value="${escapeAttr(item.cat)}" onchange="updateField(${index}, 'cat', this.value)"
+              title="Edit nama kategori"
+              class="w-full bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded px-2 py-1 font-semibold text-slate-700 focus:outline-none">
+          </td>
+          <td class="p-3">
+            <input type="text" value="${escapeAttr(item.name)}" onchange="updateField(${index}, 'name', this.value)"
+              title="Edit nama barang"
+              class="w-full bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded px-2 py-1 font-bold text-slate-800 focus:outline-none">
+          </td>
           <td class="p-3 text-center">
-            <input type="text" value="${item.gudang}" onchange="updateStock(${index}, 'gudang', this.value)" 
+            <input type="text" value="${escapeAttr(item.gudang)}" onchange="updateField(${index}, 'gudang', this.value)"
               class="w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
           </td>
           <td class="p-3 text-center">
-            <input type="text" value="${item.bar}" onchange="updateStock(${index}, 'bar', this.value)" 
+            <input type="text" value="${escapeAttr(item.bar)}" onchange="updateField(${index}, 'bar', this.value)"
               class="w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
           </td>
           <td class="p-3 text-center">${statusBadge}</td>
+          <td class="no-print p-3 text-center">
+            <button onclick="deleteItem(${index})" title="Hapus item" class="text-slate-400 hover:text-rose-600 p-1 rounded transition">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </td>
         `;
         tbody.appendChild(row);
       });
     }
 
-    function updateStock(index, field, value) {
-      currentData[index][field] = value;
+    function updateField(index, field, value) {
+      const cleaned = field === "cat" || field === "name" ? value.trim() : value;
+      if ((field === "cat" || field === "name") && !cleaned) {
+        renderTable();
+        return;
+      }
+      currentData[index][field] = cleaned;
+      saveData();
+      renderTable();
+    }
+
+    function deleteItem(index) {
+      currentData.splice(index, 1);
+      saveData();
+      renderTable();
+    }
+
+    function openAddModal() {
+      const modal = document.getElementById("addModal");
+      const currentFilter = document.getElementById("categoryFilter").value;
+      if (currentFilter && currentFilter !== "ALL") {
+        document.getElementById("newCat").value = currentFilter;
+      } else {
+        document.getElementById("newCat").value = "";
+      }
+      document.getElementById("newName").value = "";
+      document.getElementById("newGudang").value = "0";
+      document.getElementById("newBar").value = "0 gr";
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.getElementById("newName").focus();
+    }
+
+    function closeAddModal() {
+      const modal = document.getElementById("addModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function addItem(event) {
+      event.preventDefault();
+      const cat = document.getElementById("newCat").value.trim();
+      const name = document.getElementById("newName").value.trim();
+      const gudang = document.getElementById("newGudang").value.trim() || "0";
+      const bar = document.getElementById("newBar").value.trim() || "-";
+
+      if (!cat || !name) return;
+
+      currentData.push({ cat, name, gudang, bar });
+      saveData();
+      closeAddModal();
       renderTable();
     }
 
     function resetData() {
       currentData = JSON.parse(JSON.stringify(defaultData));
+      saveData();
       renderTable();
     }
 
