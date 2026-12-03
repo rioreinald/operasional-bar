@@ -1,18 +1,14 @@
-# Laporan Stok Harian Operasional (Gudang & Bar)
+# Laporan Stok Harian Operasional (Gudang & Bar) - v4
 
 Web dashboard interaktif untuk manajemen stok harian Gudang dan Bar per tanggal 29 September 2026.
 
-## Fitur Utama
-- **Edit Kategori & Nama Barang Langsung**: Klik kolom Kategori atau Nama Barang di tabel untuk mengubah namanya secara langsung.
-- **Tambah & Hapus Item Barang**: Gunakan tombol **Tambah Barang** untuk menambahkan item baru ke kategori yang sudah ada maupun kategori baru.
-- **Editable Stock**: Mengubah stok Gudang & Bar secara real-time langsung di tabel.
-- **Auto Status**: Indikator status otomatis (Aman, Kritis, Habis).
-- **Export PNG**: Mengunduh tabel stok sebagai gambar PNG 1-klik untuk dikirim ke grup WhatsApp.
-- **Cetak / PDF**: Tampilan ramah cetak (print-friendly) A4.
-- **Filter & Search**: Pencarian barang/kategori dan filter kategori interaktif.
+## Fitur Utama (v4)
+- **Edit Bebas Semua Kolom**: Kategori, nama barang, stok gudang, stok bar, dan limit terendah dapat diubah secara bebas tanpa blokir teks kosong.
+- **Kelola & Hapus Kategori**: Hapus kategori lama beserta seluruh item di dalamnya melalui tombol **Kelola / Hapus Kategori** atau **Hapus Kategori**.
+- **Hapus Barang & Tambah Barang Baru**: Hapus item lama kapan saja atau tambahkan barang baru dengan kategori lama maupun kategori baru.
+- **Limit Terendah per Item**: Setiap item memiliki kolom **Limit Terendah** yang bisa diedit dan otomatis menentukan status `Habis`, `Kritis`, atau `Aman`.
+- **Export PNG & Cetak PDF**: Mengunduh tabel sebagai gambar PNG atau mencetak halaman.
 
 ## Cara Deploy via GitHub Pages
-1. Upload file `index.html` ini ke repository GitHub Anda.
-2. Buka menu **Settings** > **Pages** pada repository GitHub.
-3. Pada bagian **Build and deployment** > **Branch**, pilih `main` (atau `master`) dan folder `/ (root)`.
-4. Klik **Save**. Web dashboard Anda akan langsung aktif secara publik!
+1. Ekstrak file ZIP lalu unggah `index.html` baru ke repository GitHub Anda (timpa file lama).
+2. Buka **Settings** > **Pages**, pastikan branch dan folder aktif, lalu tunggu proses *deploy* selesai.

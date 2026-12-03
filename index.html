@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Stok Harian Operasional</title>
+  <title>Laporan Stok Harian Operasional v4</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -16,40 +16,46 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 min-h-screen text-slate-800 font-sans p-4 md:p-8">
+<body class="bg-slate-100 min-h-screen text-slate-800 font-sans p-3 sm:p-6 md:p-8">
 
-  <div class="max-w-6xl mx-auto space-y-6">
+  <div class="max-w-7xl mx-auto space-y-5">
     
     <!-- BAR NAVIGASI & AKSI -->
-    <div class="no-print bg-white p-4 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-4">
+    <div class="no-print bg-white p-4 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-3">
       <div>
-        <h1 class="text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-        <p class="text-xs text-slate-500">Edit nama kategori, stok, tambah item baru, lalu download PNG atau cetak</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v4 · Edit Bebas, Hapus Kategori & Limit Terendah</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5">Edit kategori, nama barang, stok, dan limit terendah per item secara bebas, lalu download PNG atau cetak</p>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button onclick="openAddModal()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+        <button onclick="openAddModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-plus"></i> Tambah Barang
         </button>
-        <button onclick="resetData()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-lg transition flex items-center gap-2">
+        <button onclick="openCategoryModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-layer-group"></i> Kelola / Hapus Kategori
+        </button>
+        <button onclick="resetData()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-rotate-left"></i> Reset
         </button>
-        <button onclick="exportPNG()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-2">
-          <i class="fa-solid fa-file-image"></i> Download Gambar (PNG)
+        <button onclick="exportPNG()" class="flex-1 sm:flex-initial px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-file-image"></i> Download PNG
         </button>
-        <button onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-2">
+        <button onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-print"></i> Cetak / PDF
         </button>
       </div>
     </div>
 
     <!-- AREA LAPORAN DITANGKAP SEBAGAI GAMBAR -->
-    <div id="captureArea" class="bg-white p-6 md:p-8 rounded-2xl shadow-xl space-y-6 border border-slate-200">
+    <div id="captureArea" class="bg-white p-4 sm:p-6 md:p-8 rounded-2xl shadow-xl space-y-5 border border-slate-200">
       
       <!-- HEADER LAPORAN -->
       <div class="border-b pb-4 flex flex-col md:flex-row justify-between md:items-end gap-2">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report</span>
-          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">LAPORAN STOK HARIAN OPERASIONAL</h2>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v4</span>
+          <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900">LAPORAN STOK HARIAN OPERASIONAL</h2>
           <p class="text-sm text-slate-500 font-medium">Area Gudang & Bar</p>
         </div>
         <div class="text-left md:text-right">
@@ -59,33 +65,37 @@
         </div>
       </div>
 
-      <!-- FILTER KHUSUS WEB -->
-      <div class="no-print flex flex-col md:flex-row gap-3 justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
-        <div class="relative w-full md:w-64">
-          <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+      <!-- FILTER & TAMBAH CEPAT KHUSUS WEB -->
+      <div class="no-print flex flex-col sm:flex-row gap-2.5 justify-between items-stretch sm:items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+        <div class="relative flex-1 sm:max-w-xs">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
           <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari nama barang atau kategori..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-md border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
         </div>
-        <div class="flex flex-wrap gap-2 w-full md:w-auto items-center">
-          <select id="categoryFilter" onchange="renderTable()" class="px-3 py-1.5 text-sm rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="flex flex-wrap gap-2 items-center">
+          <select id="categoryFilter" onchange="renderTable()" class="flex-1 sm:flex-initial px-3 py-1.5 text-sm rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             <!-- Diisi otomatis lewat JS -->
           </select>
-          <button onclick="openAddModal()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold rounded-md transition">
-            + Item Baru
+          <button onclick="openAddModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-md transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> Tambah Item
+          </button>
+          <button onclick="openCategoryModal()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-md transition flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> Hapus Kategori
           </button>
         </div>
       </div>
 
       <!-- TABEL REKAP UTAMA -->
       <div class="overflow-x-auto rounded-lg border border-slate-200">
-        <table class="w-full text-left text-sm">
+        <table class="w-full text-left text-sm min-w-[760px]">
           <thead class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
             <tr>
               <th class="p-3 w-44">Kategori</th>
               <th class="p-3">Nama Barang</th>
-              <th class="p-3 text-center w-36">Stok Gudang</th>
-              <th class="p-3 text-center w-36">Stok Bar</th>
+              <th class="p-3 text-center w-32">Stok Gudang</th>
+              <th class="p-3 text-center w-32">Stok Bar</th>
+              <th class="p-3 text-center w-32">Limit Terendah</th>
               <th class="p-3 text-center w-28">Status</th>
-              <th class="no-print p-3 text-center w-16">Aksi</th>
+              <th class="no-print p-3 text-center w-16">Hapus</th>
             </tr>
           </thead>
           <tbody id="stockTableBody" class="divide-y divide-slate-200">
@@ -96,7 +106,7 @@
 
       <!-- CATATAN FOOTER -->
       <div class="pt-4 border-t text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1">
-        <p>* Ketuk langsung pada kolom Kategori, Nama Barang, Gudang, atau Bar untuk mengedit.</p>
+        <p>* Semua kolom (Kategori, Nama Barang, Gudang, Bar, Limit Terendah) dapat diedit bebas. Status otomatis dihitung dari Stok Gudang terhadap Limit Terendah.</p>
         <p>Laporan Sistem Operasional Coffee & Bar</p>
       </div>
 
@@ -122,14 +132,18 @@
           <label class="block font-semibold text-slate-700 mb-1">Nama Barang</label>
           <input type="text" id="newName" required placeholder="Contoh: Matcha Latte / Cup 14oz" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Stok Gudang</label>
-            <input type="text" id="newGudang" value="0" required placeholder="Contoh: 5 atau 2 btl" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="text" id="newGudang" value="0" required placeholder="Contoh: 5" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Stok Bar</label>
-            <input type="text" id="newBar" value="0 gr" required placeholder="Contoh: 500 gr atau 250 ml" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="text" id="newBar" value="0 gr" required placeholder="Contoh: 500 gr" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Limit Terendah</label>
+            <input type="number" step="any" min="0" id="newMinLimit" value="1" required placeholder="Contoh: 1" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -140,55 +154,87 @@
     </div>
   </div>
 
+  <!-- MODAL KELOLA / HAPUS KATEGORI -->
+  <div id="categoryModal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Kelola & Hapus Kategori</h3>
+          <p class="text-xs text-slate-500">Menghapus kategori akan menghapus seluruh item barang di dalam kategori tersebut.</p>
+        </div>
+        <button onclick="closeCategoryModal()" class="text-slate-400 hover:text-slate-700">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div id="categoryManagerList" class="max-h-72 overflow-y-auto divide-y divide-slate-200 border rounded-lg">
+        <!-- Diisi lewat JS -->
+      </div>
+      <div class="flex justify-end pt-2">
+        <button type="button" onclick="closeCategoryModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg transition">Tutup</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const STORAGE_KEY = "stok_harian_29sep2026_v2";
+    const STORAGE_KEY = "stok_harian_29sep2026_v4";
 
     const defaultData = [
       // Powder
-      { cat: "Powder", name: "Matcha", gudang: 8, bar: "373.8 gr" },
-      { cat: "Powder", name: "Coklat", gudang: 8, bar: "627.5 gr" },
-      { cat: "Powder", name: "Red Velvet", gudang: 3, bar: "1058 gr" },
-      { cat: "Powder", name: "Taro", gudang: 1, bar: "987.5 gr" },
-      { cat: "Powder", name: "Vanilla", gudang: 2, bar: "1102 gr" },
-      { cat: "Powder", name: "Lemon Tea", gudang: 3, bar: "1679 gr" },
-      { cat: "Powder", name: "Leci Tea", gudang: 7, bar: "1377 gr" },
-      { cat: "Powder", name: "Cheese Cream", gudang: 8, bar: "4875 gr" },
+      { cat: "Powder", name: "Matcha", gudang: 8, bar: "373.8 gr", minLimit: 1 },
+      { cat: "Powder", name: "Coklat", gudang: 8, bar: "627.5 gr", minLimit: 1 },
+      { cat: "Powder", name: "Red Velvet", gudang: 3, bar: "1058 gr", minLimit: 1 },
+      { cat: "Powder", name: "Taro", gudang: 1, bar: "987.5 gr", minLimit: 1 },
+      { cat: "Powder", name: "Vanilla", gudang: 2, bar: "1102 gr", minLimit: 1 },
+      { cat: "Powder", name: "Lemon Tea", gudang: 3, bar: "1679 gr", minLimit: 1 },
+      { cat: "Powder", name: "Leci Tea", gudang: 7, bar: "1377 gr", minLimit: 1 },
+      { cat: "Powder", name: "Cheese Cream", gudang: 8, bar: "4875 gr", minLimit: 1 },
       // Vicenza
-      { cat: "Vicenza", name: "Lemon", gudang: 8, bar: "720 gr" },
-      { cat: "Vicenza", name: "Stroberi", gudang: 3, bar: "237.1 gr" },
-      { cat: "Vicenza", name: "Orange", gudang: 6, bar: "786.5 gr" },
-      { cat: "Vicenza", name: "Leci", gudang: 3, bar: "112.3 kg" },
-      { cat: "Vicenza", name: "Manggo", gudang: 5, bar: "443 gr" },
+      { cat: "Vicenza", name: "Lemon", gudang: 8, bar: "720 gr", minLimit: 1 },
+      { cat: "Vicenza", name: "Stroberi", gudang: 3, bar: "237.1 gr", minLimit: 1 },
+      { cat: "Vicenza", name: "Orange", gudang: 6, bar: "786.5 gr", minLimit: 1 },
+      { cat: "Vicenza", name: "Leci", gudang: 3, bar: "112.3 kg", minLimit: 1 },
+      { cat: "Vicenza", name: "Manggo", gudang: 5, bar: "443 gr", minLimit: 1 },
       // Syrup Drip
-      { cat: "Syrup Drip", name: "Pistachio", gudang: 2, bar: "307.6 ml" },
-      { cat: "Syrup Drip", name: "Butterscotch", gudang: 1, bar: "453.5 ml" },
-      { cat: "Syrup Drip", name: "Pandan", gudang: 1, bar: "546.5 ml" },
-      { cat: "Syrup Drip", name: "Raisin", gudang: 1, bar: "388.2 ml" },
-      { cat: "Syrup Drip", name: "Vanilla", gudang: 1, bar: "407.4 ml" },
-      { cat: "Syrup Drip", name: "Blueberry", gudang: 1, bar: "342.6 ml" },
-      { cat: "Syrup Drip", name: "Peach", gudang: 0, bar: "760 ml" },
-      { cat: "Syrup Drip", name: "Hazelnut", gudang: 1, bar: "82.2 ml" },
-      { cat: "Syrup Drip", name: "Salted Caramel", gudang: 5, bar: "908.5 ml" },
+      { cat: "Syrup Drip", name: "Pistachio", gudang: 2, bar: "307.6 ml", minLimit: 1 },
+      { cat: "Syrup Drip", name: "Butterscotch", gudang: 1, bar: "453.5 ml", minLimit: 1 },
+      { cat: "Syrup Drip", name: "Pandan", gudang: 1, bar: "546.5 ml", minLimit: 1 },
+      { cat: "Syrup Drip", name: "Raisin", gudang: 1, bar: "388.2 ml", minLimit: 1 },
+      { cat: "Syrup Drip", name: "Vanilla", gudang: 1, bar: "407.4 ml", minLimit: 1 },
+      { cat: "Syrup Drip", name: "Blueberry", gudang: 1, bar: "342.6 ml", minLimit: 1 },
+      { cat: "Syrup Drip", name: "Peach", gudang: 0, bar: "760 ml", minLimit: 1 },
+      { cat: "Syrup Drip", name: "Hazelnut", gudang: 1, bar: "82.2 ml", minLimit: 1 },
+      { cat: "Syrup Drip", name: "Salted Caramel", gudang: 5, bar: "908.5 ml", minLimit: 1 },
       // Saos
-      { cat: "Saos", name: "Saos Caramel", gudang: "1 btl (2L)", bar: "200.1 L" },
-      { cat: "Saos", name: "Saos Butter", gudang: "2 btl (4L)", bar: "1910 L" },
-      { cat: "Saos", name: "Saos Stroberi", gudang: "2 btl (2L)", bar: "353.1 ml" },
+      { cat: "Saos", name: "Saos Caramel", gudang: "1 btl (2L)", bar: "200.1 L", minLimit: 1 },
+      { cat: "Saos", name: "Saos Butter", gudang: "2 btl (4L)", bar: "1910 L", minLimit: 1 },
+      { cat: "Saos", name: "Saos Stroberi", gudang: "2 btl (2L)", bar: "353.1 ml", minLimit: 1 },
       // Non-Food
-      { cat: "Non-Food", name: "Thermal Paper", gudang: "89 pcs", bar: "2 pcs" },
-      { cat: "Non-Food", name: "Baterai", gudang: "8 pcs", bar: "8 pcs" },
-      { cat: "Non-Food", name: "Cup Kopi", gudang: "4 roll", bar: "-" },
-      { cat: "Non-Food", name: "Cream Chargers", gudang: "-", bar: "13 pcs" }
+      { cat: "Non-Food", name: "Thermal Paper", gudang: "89 pcs", bar: "2 pcs", minLimit: 5 },
+      { cat: "Non-Food", name: "Baterai", gudang: "8 pcs", bar: "8 pcs", minLimit: 2 },
+      { cat: "Non-Food", name: "Cup Kopi", gudang: "4 roll", bar: "-", minLimit: 1 },
+      { cat: "Non-Food", name: "Cream Chargers", gudang: "-", bar: "13 pcs", minLimit: 0 }
     ];
+
+    function normalizeItem(item) {
+      const parsedLimit = Number(item.minLimit);
+      return {
+        cat: item.cat ?? "",
+        name: item.name ?? "",
+        gudang: item.gudang ?? "",
+        bar: item.bar ?? "",
+        minLimit: Number.isFinite(parsedLimit) && parsedLimit >= 0 ? parsedLimit : 1
+      };
+    }
 
     function loadSavedData() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed)) return parsed.map(normalizeItem);
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(defaultData));
+      return defaultData.map(normalizeItem);
     }
 
     let currentData = loadSavedData();
@@ -199,12 +245,39 @@
       } catch (e) {}
     }
 
+    function extractNumericValue(val) {
+      if (typeof val === "number") return Number.isFinite(val) ? val : null;
+      const str = String(val).trim();
+      if (!str || str === "-") return null;
+      const match = str.replace(",", ".").match(/-?\d+(\.\d+)?/);
+      if (!match) return null;
+      const num = parseFloat(match[0]);
+      return Number.isFinite(num) ? num : null;
+    }
+
+    function getStatusBadge(item) {
+      const numGudang = extractNumericValue(item.gudang);
+      const limit = Number.isFinite(Number(item.minLimit)) ? Number(item.minLimit) : 1;
+
+      if (numGudang !== null) {
+        if (numGudang <= 0) {
+          return `<span class="px-2 py-1 bg-rose-100 text-rose-800 text-xs font-semibold rounded">Habis</span>`;
+        }
+        if (numGudang <= limit) {
+          return `<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded">Kritis (≤ ${limit})</span>`;
+        }
+        return `<span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded">Aman</span>`;
+      }
+
+      return `<span class="px-2 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded">Info</span>`;
+    }
+
     function syncCategoryOptions() {
       const select = document.getElementById("categoryFilter");
       const datalist = document.getElementById("categorySuggestions");
       const prevSelected = select.value || "ALL";
 
-      const uniqueCats = [...new Set(currentData.map(item => (item.cat || "").trim()).filter(Boolean))];
+      const uniqueCats = [...new Set(currentData.map(item => String(item.cat || "").trim()).filter(Boolean))];
 
       select.innerHTML = `<option value="ALL">Semua Kategori</option>` +
         uniqueCats.map(cat => `<option value="${escapeAttr(cat)}">${escapeHtml(cat)}</option>`).join("");
@@ -239,44 +312,48 @@
       tbody.innerHTML = "";
 
       currentData.forEach((item, index) => {
-        if (catFilter !== "ALL" && item.cat !== catFilter) return;
+        if (catFilter !== "ALL" && String(item.cat).trim() !== catFilter) return;
         if (
           search &&
           !String(item.name).toLowerCase().includes(search) &&
           !String(item.cat).toLowerCase().includes(search)
         ) return;
 
-        let statusBadge = `<span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded">Aman</span>`;
-        if (item.gudang == 0 || String(item.gudang).trim() === "0") {
-          statusBadge = `<span class="px-2 py-1 bg-rose-100 text-rose-800 text-xs font-semibold rounded">Habis</span>`;
-        } else if (item.gudang == 1 || String(item.gudang).trim() === "1") {
-          statusBadge = `<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded">Kritis</span>`;
-        }
+        const statusBadge = getStatusBadge(item);
 
         const row = document.createElement("tr");
         row.className = "hover:bg-slate-50 transition";
         row.innerHTML = `
-          <td class="p-3">
+          <td class="p-2.5">
             <input type="text" value="${escapeAttr(item.cat)}" onchange="updateField(${index}, 'cat', this.value)"
-              title="Edit nama kategori"
-              class="w-full bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded px-2 py-1 font-semibold text-slate-700 focus:outline-none">
+              title="Edit kategori secara bebas"
+              placeholder="Kategori..."
+              class="w-full bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 focus:border-blue-400 rounded px-2 py-1 font-semibold text-slate-700 focus:outline-none">
           </td>
-          <td class="p-3">
+          <td class="p-2.5">
             <input type="text" value="${escapeAttr(item.name)}" onchange="updateField(${index}, 'name', this.value)"
-              title="Edit nama barang"
+              title="Edit nama barang secara bebas"
+              placeholder="Nama barang..."
               class="w-full bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded px-2 py-1 font-bold text-slate-800 focus:outline-none">
           </td>
-          <td class="p-3 text-center">
+          <td class="p-2.5 text-center">
             <input type="text" value="${escapeAttr(item.gudang)}" onchange="updateField(${index}, 'gudang', this.value)"
+              title="Edit stok gudang secara bebas"
               class="w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
           </td>
-          <td class="p-3 text-center">
+          <td class="p-2.5 text-center">
             <input type="text" value="${escapeAttr(item.bar)}" onchange="updateField(${index}, 'bar', this.value)"
+              title="Edit stok bar secara bebas"
               class="w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
           </td>
-          <td class="p-3 text-center">${statusBadge}</td>
-          <td class="no-print p-3 text-center">
-            <button onclick="deleteItem(${index})" title="Hapus item" class="text-slate-400 hover:text-rose-600 p-1 rounded transition">
+          <td class="p-2.5 text-center">
+            <input type="number" step="any" min="0" value="${escapeAttr(item.minLimit)}" onchange="updateField(${index}, 'minLimit', this.value)"
+              title="Edit batas limit terendah item ini"
+              class="w-24 mx-auto text-center bg-amber-50/60 hover:bg-amber-100/70 focus:bg-white border border-amber-200 focus:border-blue-400 rounded py-1 font-semibold text-slate-800 focus:outline-none">
+          </td>
+          <td class="p-2.5 text-center">${statusBadge}</td>
+          <td class="no-print p-2.5 text-center">
+            <button onclick="deleteItem(${index})" title="Hapus barang" class="text-slate-400 hover:text-rose-600 p-1 rounded transition">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </td>
@@ -286,12 +363,12 @@
     }
 
     function updateField(index, field, value) {
-      const cleaned = field === "cat" || field === "name" ? value.trim() : value;
-      if ((field === "cat" || field === "name") && !cleaned) {
-        renderTable();
-        return;
+      if (field === "minLimit") {
+        const num = Number(value);
+        currentData[index].minLimit = Number.isFinite(num) && num >= 0 ? num : 0;
+      } else {
+        currentData[index][field] = value;
       }
-      currentData[index][field] = cleaned;
       saveData();
       renderTable();
     }
@@ -300,6 +377,56 @@
       currentData.splice(index, 1);
       saveData();
       renderTable();
+    }
+
+    function openCategoryModal() {
+      renderCategoryManager();
+      const modal = document.getElementById("categoryModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeCategoryModal() {
+      const modal = document.getElementById("categoryModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderCategoryManager() {
+      const container = document.getElementById("categoryManagerList");
+      const counts = {};
+      currentData.forEach(item => {
+        const key = String(item.cat || "").trim() || "(Tanpa Kategori)";
+        counts[key] = (counts[key] || 0) + 1;
+      });
+
+      const cats = Object.keys(counts);
+      if (cats.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-sm text-slate-500">Tidak ada kategori tersisa.</div>`;
+        return;
+      }
+
+      container.innerHTML = cats.map(cat => `
+        <div class="p-3 flex items-center justify-between gap-3 bg-white hover:bg-slate-50">
+          <div>
+            <div class="font-bold text-slate-800 text-sm">${escapeHtml(cat)}</div>
+            <div class="text-xs text-slate-500">${counts[cat]} item barang</div>
+          </div>
+          <button onclick="deleteCategory('${escapeAttr(cat)}')" class="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold rounded-lg transition flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> Hapus Kategori
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function deleteCategory(catName) {
+      currentData = currentData.filter(item => {
+        const key = String(item.cat || "").trim() || "(Tanpa Kategori)";
+        return key !== catName;
+      });
+      saveData();
+      renderTable();
+      renderCategoryManager();
     }
 
     function openAddModal() {
@@ -313,6 +440,7 @@
       document.getElementById("newName").value = "";
       document.getElementById("newGudang").value = "0";
       document.getElementById("newBar").value = "0 gr";
+      document.getElementById("newMinLimit").value = "1";
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       document.getElementById("newName").focus();
@@ -330,17 +458,24 @@
       const name = document.getElementById("newName").value.trim();
       const gudang = document.getElementById("newGudang").value.trim() || "0";
       const bar = document.getElementById("newBar").value.trim() || "-";
+      const minLimit = Number(document.getElementById("newMinLimit").value);
 
       if (!cat || !name) return;
 
-      currentData.push({ cat, name, gudang, bar });
+      currentData.push({
+        cat,
+        name,
+        gudang,
+        bar,
+        minLimit: Number.isFinite(minLimit) && minLimit >= 0 ? minLimit : 1
+      });
       saveData();
       closeAddModal();
       renderTable();
     }
 
     function resetData() {
-      currentData = JSON.parse(JSON.stringify(defaultData));
+      currentData = defaultData.map(normalizeItem);
       saveData();
       renderTable();
     }
