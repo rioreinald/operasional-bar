@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Stok Harian Operasional v8</title>
+  <title>Laporan Stok Harian Operasional v9</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -30,8 +30,8 @@
         min-width: 84px !important;
       }
       table.stock-table .col-del {
-        width: 56px !important;
-        min-width: 56px !important;
+        width: 64px !important;
+        min-width: 64px !important;
       }
       table.stock-table input.editable-stock {
         font-size: 12px !important;
@@ -102,13 +102,16 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v8 · Edit Kategori & Barang di Fitur Saja</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v9 · Edit Kategori & Barang di Fitur + Hapus Item</span>
         </div>
-        <p class="text-xs text-slate-500 mt-0.5">Ubah kategori & nama barang lewat menu fitur, edit stok & limit langsung di tabel, lalu download PNG atau cetak</p>
+        <p class="text-xs text-slate-500 mt-0.5">Ubah kategori & nama barang lewat menu fitur, hapus barang/item, edit stok & limit di tabel, lalu download PNG atau cetak</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <button onclick="openAddModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-plus"></i> Tambah Barang
+        </button>
+        <button onclick="openDeleteItemModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-boxes-stacked"></i> Hapus Barang
         </button>
         <button onclick="openCategoryModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-layer-group"></i> Kelola / Hapus Kategori
@@ -131,7 +134,7 @@
       <!-- HEADER LAPORAN -->
       <div class="border-b pb-4 flex flex-col md:flex-row justify-between md:items-end gap-2">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v8</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v9</span>
           <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900">LAPORAN STOK HARIAN OPERASIONAL</h2>
           <p class="text-sm text-slate-500 font-medium">Area Gudang & Bar</p>
         </div>
@@ -155,6 +158,9 @@
           <button onclick="openAddModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-md transition flex items-center gap-1.5">
             <i class="fa-solid fa-plus"></i> Tambah Item
           </button>
+          <button onclick="openDeleteItemModal()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold rounded-md transition flex items-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> Hapus Item
+          </button>
           <button onclick="openCategoryModal()" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold rounded-md transition flex items-center gap-1.5">
             <i class="fa-solid fa-layer-group"></i> Kelola Kategori
           </button>
@@ -172,7 +178,7 @@
               <th class="col-num p-3 text-center w-32">Stok Bar</th>
               <th class="col-num p-3 text-center w-32">Limit Terendah</th>
               <th class="col-status p-3 text-center w-32">Status</th>
-              <th class="col-del no-print p-3 text-center w-20">Aksi</th>
+              <th class="col-del no-print p-3 text-center w-24">Aksi</th>
             </tr>
           </thead>
           <tbody id="stockTableBody" class="divide-y divide-slate-200">
@@ -183,7 +189,7 @@
 
       <!-- CATATAN FOOTER -->
       <div class="pt-4 border-t text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1">
-        <p>* Kategori dan Nama Barang diedit melalui fitur/tombol aksi. Stok Gudang, Stok Bar, dan Limit Terendah dapat diedit langsung di tabel.</p>
+        <p>* Kategori dan Nama Barang diedit atau dihapus melalui menu fitur. Stok Gudang, Stok Bar, dan Limit Terendah dapat diedit langsung di tabel.</p>
         <p>Laporan Sistem Operasional Coffee & Bar</p>
       </div>
 
@@ -228,6 +234,31 @@
           <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow transition">Simpan Barang</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL HAPUS BARANG / ITEM -->
+  <div id="deleteItemModal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Hapus Barang / Item</h3>
+          <p class="text-xs text-slate-500">Pilih barang atau item yang ingin dihapus dari daftar stok.</p>
+        </div>
+        <button onclick="closeDeleteItemModal()" class="text-slate-400 hover:text-slate-700">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-sm"></i>
+        <input type="text" id="deleteItemSearch" oninput="renderDeleteItemManager()" placeholder="Cari nama barang atau kategori..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+      </div>
+      <div id="deleteItemManagerList" class="max-h-72 overflow-y-auto divide-y divide-slate-200 border rounded-lg">
+        <!-- Diisi lewat JS -->
+      </div>
+      <div class="flex justify-end pt-2">
+        <button type="button" onclick="closeDeleteItemModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg transition">Tutup</button>
+      </div>
     </div>
   </div>
 
@@ -280,7 +311,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stok_harian_29sep2026_v8";
+    const STORAGE_KEY = "stok_harian_29sep2026_v9";
 
     const defaultData = [
       // Powder
@@ -453,7 +484,7 @@
             <button onclick="openEditItemModal(${index})" title="Edit kategori & nama barang" class="text-blue-600 hover:text-blue-800 p-1.5 rounded transition">
               <i class="fa-solid fa-pen-to-square"></i>
             </button>
-            <button onclick="deleteItem(${index})" title="Hapus barang" class="text-slate-400 hover:text-rose-600 p-1.5 rounded transition">
+            <button onclick="deleteItem(${index})" title="Hapus barang/item" class="text-slate-400 hover:text-rose-600 p-1.5 rounded transition">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </td>
@@ -471,6 +502,52 @@
       }
       saveData();
       renderTable();
+    }
+
+    function openDeleteItemModal() {
+      document.getElementById("deleteItemSearch").value = "";
+      renderDeleteItemManager();
+      const modal = document.getElementById("deleteItemModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDeleteItemModal() {
+      const modal = document.getElementById("deleteItemModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderDeleteItemManager() {
+      const container = document.getElementById("deleteItemManagerList");
+      const keyword = (document.getElementById("deleteItemSearch")?.value || "").toLowerCase().trim();
+
+      const matching = currentData
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => {
+          if (!keyword) return true;
+          return (
+            String(item.name || "").toLowerCase().includes(keyword) ||
+            String(item.cat || "").toLowerCase().includes(keyword)
+          );
+        });
+
+      if (matching.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-sm text-slate-500">Tidak ada barang/item yang cocok.</div>`;
+        return;
+      }
+
+      container.innerHTML = matching.map(({ item, index }) => `
+        <div class="p-3 flex items-center justify-between gap-3 bg-white hover:bg-slate-50">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-800 text-sm truncate">${escapeHtml(item.name || "(Tanpa Nama)")}</div>
+            <div class="text-xs text-slate-500">Kategori: ${escapeHtml(item.cat || "(Tanpa Kategori)")} · Gudang: ${escapeHtml(item.gudang)} · Bar: ${escapeHtml(item.bar)}</div>
+          </div>
+          <button onclick="deleteItem(${index})" class="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shrink-0">
+            <i class="fa-solid fa-trash-can"></i> Hapus
+          </button>
+        </div>
+      `).join("");
     }
 
     function openEditItemModal(index) {
@@ -509,6 +586,10 @@
       currentData.splice(index, 1);
       saveData();
       renderTable();
+      const deleteModal = document.getElementById("deleteItemModal");
+      if (deleteModal && !deleteModal.classList.contains("hidden")) {
+        renderDeleteItemManager();
+      }
     }
 
     function openCategoryModal() {
