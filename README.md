@@ -1,11 +1,10 @@
-# Laporan Stok Harian Operasional (Gudang & Bar) - v6
+# Laporan Stok Harian Operasional (Gudang & Bar) - v7
 
 Web dashboard interaktif untuk manajemen stok harian Gudang dan Bar per tanggal 29 September 2026.
 
-## Pembaruan di v6
-- **Teks PNG Tidak Terpotong**: Saat proses *export* PNG, kotak `<input>` disembunyikan dan diganti elemen teks biasa (`<span class="export-text">`) dengan *line-height* dan *padding* penuh agar huruf tidak terpotong bagian atas/bawahnya di HP.
-- **Tabel Lebar Penuh**: Seluruh kolom dan baris tabel tetap utuh tanpa *scroll* horizontal terpotong.
-- **Edit Bebas, Hapus Kategori, Tambah/Hapus Barang & Limit Terendah**: Semua fitur sebelumnya tetap tersedia.
+## Pembaruan di v7
+- **Nama Barang & Kategori Tidak Terpotong di HP**: Menambahkan batas lebar kolom minimum di layar ponsel (`col-cat`, `col-name`, `col-num`, `col-status`) pada wadah *scroll* horizontal agar nama barang seperti `Matcha`, `Coklat`, `Red Velvet`, atau `Cheese Cream` tidak terpotong di sisi kanan layar HP saat diedit langsung di tabel.
+- **Edit Kategori & Nama Barang Langsung di Tabel**: Kedua kolom tetap berupa kotak *input* yang bisa diklik dan diubah langsung, dan saat *export* PNG otomatis tampil penuh tanpa terpotong.
 
 ## Cara Deploy via GitHub Pages
 1. Ekstrak file ZIP lalu unggah `index.html` baru ke repository GitHub Anda (timpa file lama).

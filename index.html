@@ -3,14 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Stok Harian Operasional v6</title>
+  <title>Laporan Stok Harian Operasional v7</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
+    /* Di layar HP: beri ruang cukup agar kolom Nama Barang tidak terpotong di tepi layar */
+    @media (max-width: 640px) {
+      table.stock-table th,
+      table.stock-table td {
+        padding: 8px 6px !important;
+      }
+      table.stock-table .col-cat {
+        width: 112px !important;
+        min-width: 112px !important;
+      }
+      table.stock-table .col-name {
+        width: 155px !important;
+        min-width: 155px !important;
+      }
+      table.stock-table .col-num {
+        width: 82px !important;
+        min-width: 82px !important;
+      }
+      table.stock-table .col-status {
+        width: 84px !important;
+        min-width: 84px !important;
+      }
+      table.stock-table .col-del {
+        width: 44px !important;
+        min-width: 44px !important;
+      }
+      table.stock-table input.editable-cell {
+        font-size: 12px !important;
+        padding: 5px 6px !important;
+      }
+    }
+
     /* Mode khusus saat merender gambar PNG agar seluruh tabel tampil utuh dan teks tidak terpotong */
     .export-mode #captureArea {
-      width: 1120px !important;
+      width: 1160px !important;
       max-width: none !important;
       padding: 28px !important;
       background: #ffffff !important;
@@ -22,19 +54,18 @@
     .export-mode .table-scroll-wrap {
       overflow: visible !important;
     }
-    .export-mode table {
+    .export-mode table.stock-table {
       width: 100% !important;
       min-width: 100% !important;
       table-layout: fixed !important;
       border-collapse: collapse !important;
     }
-    .export-mode th,
-    .export-mode td {
+    .export-mode table.stock-table th,
+    .export-mode table.stock-table td {
       white-space: normal !important;
       word-break: break-word !important;
       overflow: visible !important;
     }
-    /* Sembunyikan input saat export PNG dan tampilkan teks polos yang rapi agar tidak pernah terpotong */
     .export-mode input.editable-cell {
       display: none !important;
     }
@@ -58,7 +89,7 @@
       .no-print { display: none !important; }
       body { background: white; font-size: 12pt; }
       .table-scroll-wrap { overflow: visible !important; }
-      table { min-width: 100% !important; }
+      table.stock-table { min-width: 100% !important; }
       .shadow-xl { box-shadow: none !important; }
     }
   </style>
@@ -72,9 +103,9 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v6 · Teks PNG Utuh Tanpa Terpotong</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v7 · Edit Kategori & Nama Barang Anti-Potong</span>
         </div>
-        <p class="text-xs text-slate-500 mt-0.5">Edit kategori, nama barang, stok, dan limit terendah secara bebas, lalu download PNG atau cetak</p>
+        <p class="text-xs text-slate-500 mt-0.5">Edit kategori, nama barang, stok, dan limit terendah langsung di tabel, lalu download PNG atau cetak</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <button onclick="openAddModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
@@ -101,7 +132,7 @@
       <!-- HEADER LAPORAN -->
       <div class="border-b pb-4 flex flex-col md:flex-row justify-between md:items-end gap-2">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v6</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v7</span>
           <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900">LAPORAN STOK HARIAN OPERASIONAL</h2>
           <p class="text-sm text-slate-500 font-medium">Area Gudang & Bar</p>
         </div>
@@ -133,16 +164,16 @@
 
       <!-- TABEL REKAP UTAMA -->
       <div class="table-scroll-wrap overflow-x-auto rounded-lg border border-slate-200">
-        <table class="w-full text-left text-sm min-w-[760px]">
+        <table class="stock-table w-full text-left text-sm min-w-[760px]">
           <thead class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
             <tr>
-              <th class="p-3 w-44">Kategori</th>
-              <th class="p-3">Nama Barang</th>
-              <th class="p-3 text-center w-32">Stok Gudang</th>
-              <th class="p-3 text-center w-32">Stok Bar</th>
-              <th class="p-3 text-center w-32">Limit Terendah</th>
-              <th class="p-3 text-center w-32">Status</th>
-              <th class="no-print p-3 text-center w-16">Hapus</th>
+              <th class="col-cat p-3 w-44">Kategori</th>
+              <th class="col-name p-3">Nama Barang</th>
+              <th class="col-num p-3 text-center w-32">Stok Gudang</th>
+              <th class="col-num p-3 text-center w-32">Stok Bar</th>
+              <th class="col-num p-3 text-center w-32">Limit Terendah</th>
+              <th class="col-status p-3 text-center w-32">Status</th>
+              <th class="col-del no-print p-3 text-center w-16">Hapus</th>
             </tr>
           </thead>
           <tbody id="stockTableBody" class="divide-y divide-slate-200">
@@ -153,7 +184,7 @@
 
       <!-- CATATAN FOOTER -->
       <div class="pt-4 border-t text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1">
-        <p>* Semua kolom (Kategori, Nama Barang, Gudang, Bar, Limit Terendah) dapat diedit bebas. Status otomatis dihitung dari Stok Gudang terhadap Limit Terendah.</p>
+        <p>* Klik langsung pada kolom Kategori atau Nama Barang di tabel untuk mengedit. Geser tabel ke kanan/kiri di HP jika diperlukan.</p>
         <p>Laporan Sistem Operasional Coffee & Bar</p>
       </div>
 
@@ -223,7 +254,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stok_harian_29sep2026_v6";
+    const STORAGE_KEY = "stok_harian_29sep2026_v7";
 
     const defaultData = [
       // Powder
@@ -371,40 +402,40 @@
         const row = document.createElement("tr");
         row.className = "hover:bg-slate-50 transition";
         row.innerHTML = `
-          <td class="p-2.5">
+          <td class="col-cat p-2.5">
             <input type="text" value="${escapeAttr(item.cat)}" onchange="updateField(${index}, 'cat', this.value)"
-              title="Edit kategori secara bebas"
+              title="Edit kategori langsung di tabel"
               placeholder="Kategori..."
               class="editable-cell w-full bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 focus:border-blue-400 rounded px-2 py-1 font-semibold text-slate-700 focus:outline-none">
             <span class="export-text font-semibold text-slate-700">${escapeHtml(item.cat)}</span>
           </td>
-          <td class="p-2.5">
+          <td class="col-name p-2.5">
             <input type="text" value="${escapeAttr(item.name)}" onchange="updateField(${index}, 'name', this.value)"
-              title="Edit nama barang secara bebas"
+              title="Edit nama barang langsung di tabel"
               placeholder="Nama barang..."
-              class="editable-cell w-full bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded px-2 py-1 font-bold text-slate-800 focus:outline-none">
+              class="editable-cell w-full bg-white hover:bg-slate-50 focus:bg-white border border-slate-200 focus:border-blue-400 rounded px-2 py-1 font-bold text-slate-800 focus:outline-none">
             <span class="export-text font-bold text-slate-900">${escapeHtml(item.name)}</span>
           </td>
-          <td class="p-2.5 text-center">
+          <td class="col-num p-2.5 text-center">
             <input type="text" value="${escapeAttr(item.gudang)}" onchange="updateField(${index}, 'gudang', this.value)"
               title="Edit stok gudang secara bebas"
               class="editable-cell w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
             <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(item.gudang)}</span>
           </td>
-          <td class="p-2.5 text-center">
+          <td class="col-num p-2.5 text-center">
             <input type="text" value="${escapeAttr(item.bar)}" onchange="updateField(${index}, 'bar', this.value)"
               title="Edit stok bar secara bebas"
               class="editable-cell w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
             <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(item.bar)}</span>
           </td>
-          <td class="p-2.5 text-center">
+          <td class="col-num p-2.5 text-center">
             <input type="number" step="any" min="0" value="${escapeAttr(item.minLimit)}" onchange="updateField(${index}, 'minLimit', this.value)"
               title="Edit batas limit terendah item ini"
-              class="editable-cell w-24 mx-auto text-center bg-amber-50/60 hover:bg-amber-100/70 focus:bg-white border border-amber-200 focus:border-blue-400 rounded py-1 font-semibold text-slate-800 focus:outline-none">
+              class="editable-cell w-20 sm:w-24 mx-auto text-center bg-amber-50/60 hover:bg-amber-100/70 focus:bg-white border border-amber-200 focus:border-blue-400 rounded py-1 font-semibold text-slate-800 focus:outline-none">
             <span class="export-text export-text-center font-semibold text-slate-800">${escapeHtml(item.minLimit)}</span>
           </td>
-          <td class="p-2.5 text-center">${statusBadge}</td>
-          <td class="no-print p-2.5 text-center">
+          <td class="col-status p-2.5 text-center">${statusBadge}</td>
+          <td class="col-del no-print p-2.5 text-center">
             <button onclick="deleteItem(${index})" title="Hapus barang" class="text-slate-400 hover:text-rose-600 p-1 rounded transition">
               <i class="fa-solid fa-trash-can"></i>
             </button>
@@ -550,7 +581,7 @@
           scale: 2,
           useCORS: true,
           backgroundColor: "#ffffff",
-          windowWidth: 1200,
+          windowWidth: 1220,
           scrollX: 0,
           scrollY: 0
         });
