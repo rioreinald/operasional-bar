@@ -1,10 +1,11 @@
-# Laporan Stok Operasional (Stok Harian & Stok Gudang) - v11
+# Laporan Stok Operasional (Stok Harian & Stok Gudang) - v12
 
 Web dashboard interaktif untuk manajemen stok per tanggal 29 September 2026.
 
-## Pembaruan di v11
-- **Kolom Stok Gudang Dihapus dari Tabel Harian**: Pada **Page Stok Harian**, tabel kini menampilkan **Kategori**, **Nama Barang**, **Stok Bar**, **Limit Terendah**, **Status**, dan **Aksi** (tanpa kolom Stok Gudang).
-- **Stok Gudang Tetap Tersedia di Page Stok Gudang**: Beralih ke **Page Stok Gudang** untuk melihat dan mengedit **Stok Gudang**, **Limit Terendah**, dan **Status Gudang**.
+## Pembaruan di v12
+- **Pilihan Unit Satuan pada Stok & Limit**: Setiap nilai Stok (Gudang / Bar) dan Limit Terendah dilengkapi dropdown satuan (`gr`, `ml`, `pcs`, serta satuan bawaan lainnya).
+- **Kelola Unit Satuan (Tambah & Hapus)**: Tombol **Kelola Unit** memungkinkan menambah satuan baru maupun menghapus satuan yang tidak digunakan, dan tersimpan otomatis di browser (`localStorage`).
+- **Fitur Sebelumnya Tetap Aktif**: Page terpisah **Stok Harian** (tanpa kolom Stok Gudang) dan **Stok Gudang**, edit kategori/nama barang di fitur, tambah/hapus item & kategori, serta export PNG utuh.
 
 ## Cara Deploy via GitHub Pages
 1. Ekstrak file ZIP lalu unggah `index.html` baru ke repository GitHub Anda (timpa file lama).

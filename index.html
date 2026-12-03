@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Stok Operasional v11 · Stok Harian & Stok Gudang</title>
+  <title>Laporan Stok Operasional v12 · Unit Stok & Limit Dinamis</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -22,26 +22,27 @@
         min-width: 155px !important;
       }
       table.stock-table .col-num {
-        width: 86px !important;
-        min-width: 86px !important;
+        width: 116px !important;
+        min-width: 116px !important;
       }
       table.stock-table .col-status {
-        width: 88px !important;
-        min-width: 88px !important;
+        width: 90px !important;
+        min-width: 90px !important;
       }
       table.stock-table .col-del {
         width: 64px !important;
         min-width: 64px !important;
       }
-      table.stock-table input.editable-stock {
+      table.stock-table input.editable-stock,
+      table.stock-table select.editable-unit {
         font-size: 12px !important;
-        padding: 5px 4px !important;
+        padding: 4px 4px !important;
       }
     }
 
     /* Mode khusus saat merender gambar PNG agar seluruh tabel tampil utuh dan teks tidak terpotong */
     .export-mode #captureArea {
-      width: 1160px !important;
+      width: 1200px !important;
       max-width: none !important;
       padding: 28px !important;
       background: #ffffff !important;
@@ -65,7 +66,8 @@
       word-break: break-word !important;
       overflow: visible !important;
     }
-    .export-mode input.editable-stock {
+    .export-mode input.editable-stock,
+    .export-mode select.editable-unit {
       display: none !important;
     }
     .export-text {
@@ -102,13 +104,16 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v11 · Harian Tanpa Stok Gudang</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v12 · Unit Stok & Limit Dinamis</span>
         </div>
-        <p class="text-xs text-slate-500 mt-0.5">Beralih antara halaman <strong>Stok Harian</strong> (Bar) dan <strong>Stok Gudang</strong>, lalu download PNG atau cetak</p>
+        <p class="text-xs text-slate-500 mt-0.5">Pilih satuan <strong>gr, ml, pcs</strong> atau kelola unit (tambah/hapus) di stok maupun limit terendah</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <button onclick="openAddModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-plus"></i> Tambah Barang
+        </button>
+        <button onclick="openUnitModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-scale-balanced"></i> Kelola Unit
         </button>
         <button onclick="openDeleteItemModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-boxes-stacked"></i> Hapus Barang
@@ -168,6 +173,9 @@
           <button onclick="openAddModal()" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-md transition flex items-center gap-1.5">
             <i class="fa-solid fa-plus"></i> Tambah Item
           </button>
+          <button onclick="openUnitModal()" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold rounded-md transition flex items-center gap-1.5">
+            <i class="fa-solid fa-scale-balanced"></i> Unit (gr/ml/pcs)
+          </button>
           <button onclick="openDeleteItemModal()" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold rounded-md transition flex items-center gap-1.5">
             <i class="fa-solid fa-trash-can"></i> Hapus Item
           </button>
@@ -179,7 +187,7 @@
 
       <!-- TABEL REKAP UTAMA -->
       <div class="table-scroll-wrap overflow-x-auto rounded-lg border border-slate-200">
-        <table class="stock-table w-full text-left text-sm min-w-[680px]">
+        <table class="stock-table w-full text-left text-sm min-w-[700px]">
           <thead id="stockTableHead" class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
             <!-- Header tabel di-render sesuai page aktif -->
           </thead>
@@ -191,10 +199,40 @@
 
       <!-- CATATAN FOOTER -->
       <div class="pt-4 border-t text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1">
-        <p id="pageFooterNote">* Page Stok Harian menampilkan Stok Bar tanpa kolom Stok Gudang. Untuk Stok Gudang, buka Page Stok Gudang.</p>
+        <p id="pageFooterNote">* Pilih satuan (gr, ml, pcs, atau unit kustom) pada Stok maupun Limit Terendah. Kelola unit lewat tombol Kelola Unit.</p>
         <p>Laporan Sistem Operasional Coffee & Bar</p>
       </div>
 
+    </div>
+  </div>
+
+  <!-- MODAL KELOLA UNIT SATUAN (TAMBAH & HAPUS) -->
+  <div id="unitModal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
+      <div class="flex justify-between items-center border-b pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Kelola Unit Satuan (Stok & Limit)</h3>
+          <p class="text-xs text-slate-500">Tambah atau hapus pilihan satuan seperti gr, ml, pcs, kg, btl, roll.</p>
+        </div>
+        <button onclick="closeUnitModal()" class="text-slate-400 hover:text-slate-700">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form onsubmit="addUnit(event)" class="flex gap-2">
+        <input type="text" id="newUnitInput" required placeholder="Tambah satuan baru (mis: kg, btl, pack)" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500">
+        <button type="submit" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold rounded-lg transition shrink-0">
+          + Tambah
+        </button>
+      </form>
+
+      <div id="unitManagerList" class="max-h-64 overflow-y-auto divide-y divide-slate-200 border rounded-lg">
+        <!-- Diisi lewat JS -->
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button type="button" onclick="closeUnitModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-lg transition">Tutup</button>
+      </div>
     </div>
   </div>
 
@@ -217,18 +255,27 @@
           <label class="block font-semibold text-slate-700 mb-1">Nama Barang</label>
           <input type="text" id="newName" required placeholder="Contoh: Matcha Latte / Cup 14oz" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Stok Gudang</label>
-            <input type="text" id="newGudang" value="0" required placeholder="Contoh: 5" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex gap-1.5">
+              <input type="text" id="newGudangVal" value="0" required placeholder="Angka" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <select id="newGudangUnit" class="px-2 py-2 border border-slate-300 rounded-lg bg-slate-50 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
           </div>
           <div>
             <label class="block font-semibold text-slate-700 mb-1">Stok Bar</label>
-            <input type="text" id="newBar" value="0 gr" required placeholder="Contoh: 500 gr" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex gap-1.5">
+              <input type="text" id="newBarVal" value="0" required placeholder="Angka" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <select id="newBarUnit" class="px-2 py-2 border border-slate-300 rounded-lg bg-slate-50 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+            </div>
           </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Limit Terendah</label>
-            <input type="number" step="any" min="0" id="newMinLimit" value="1" required placeholder="Contoh: 1" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Limit Terendah & Satuan</label>
+          <div class="flex gap-2">
+            <input type="number" step="any" min="0" id="newMinLimitVal" value="1" required placeholder="Contoh: 1" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="newMinLimitUnit" class="px-3 py-2 border border-slate-300 rounded-lg bg-amber-50 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -313,45 +360,67 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stok_harian_29sep2026_v11";
+    const DATA_STORAGE_KEY = "stok_harian_29sep2026_v12_data";
+    const UNITS_STORAGE_KEY = "stok_harian_29sep2026_v12_units";
     let activePage = "harian"; // "harian" | "gudang"
+
+    const defaultUnits = ["gr", "ml", "pcs", "kg", "btl", "roll", "L"];
 
     const defaultData = [
       // Powder
-      { cat: "Powder", name: "Matcha", gudang: 8, bar: "373.8 gr", minLimit: 1 },
-      { cat: "Powder", name: "Coklat", gudang: 8, bar: "627.5 gr", minLimit: 1 },
-      { cat: "Powder", name: "Red Velvet", gudang: 3, bar: "1058 gr", minLimit: 1 },
-      { cat: "Powder", name: "Taro", gudang: 1, bar: "987.5 gr", minLimit: 1 },
-      { cat: "Powder", name: "Vanilla", gudang: 2, bar: "1102 gr", minLimit: 1 },
-      { cat: "Powder", name: "Lemon Tea", gudang: 3, bar: "1679 gr", minLimit: 1 },
-      { cat: "Powder", name: "Leci Tea", gudang: 7, bar: "1377 gr", minLimit: 1 },
-      { cat: "Powder", name: "Cheese Cream", gudang: 8, bar: "4875 gr", minLimit: 1 },
+      { cat: "Powder", name: "Matcha", gudang: "8", gudangUnit: "pcs", bar: "373.8", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Powder", name: "Coklat", gudang: "8", gudangUnit: "pcs", bar: "627.5", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Powder", name: "Red Velvet", gudang: "3", gudangUnit: "pcs", bar: "1058", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Powder", name: "Taro", gudang: "1", gudangUnit: "pcs", bar: "987.5", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Powder", name: "Vanilla", gudang: "2", gudangUnit: "pcs", bar: "1102", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Powder", name: "Lemon Tea", gudang: "3", gudangUnit: "pcs", bar: "1679", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Powder", name: "Leci Tea", gudang: "7", gudangUnit: "pcs", bar: "1377", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Powder", name: "Cheese Cream", gudang: "8", gudangUnit: "pcs", bar: "4875", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
       // Vicenza
-      { cat: "Vicenza", name: "Lemon", gudang: 8, bar: "720 gr", minLimit: 1 },
-      { cat: "Vicenza", name: "Stroberi", gudang: 3, bar: "237.1 gr", minLimit: 1 },
-      { cat: "Vicenza", name: "Orange", gudang: 6, bar: "786.5 gr", minLimit: 1 },
-      { cat: "Vicenza", name: "Leci", gudang: 3, bar: "112.3 kg", minLimit: 1 },
-      { cat: "Vicenza", name: "Manggo", gudang: 5, bar: "443 gr", minLimit: 1 },
+      { cat: "Vicenza", name: "Lemon", gudang: "8", gudangUnit: "pcs", bar: "720", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Vicenza", name: "Stroberi", gudang: "3", gudangUnit: "pcs", bar: "237.1", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Vicenza", name: "Orange", gudang: "6", gudangUnit: "pcs", bar: "786.5", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Vicenza", name: "Leci", gudang: "3", gudangUnit: "pcs", bar: "112.3", barUnit: "kg", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Vicenza", name: "Manggo", gudang: "5", gudangUnit: "pcs", bar: "443", barUnit: "gr", minLimit: 1, limitUnit: "pcs" },
       // Syrup Drip
-      { cat: "Syrup Drip", name: "Pistachio", gudang: 2, bar: "307.6 ml", minLimit: 1 },
-      { cat: "Syrup Drip", name: "Butterscotch", gudang: 1, bar: "453.5 ml", minLimit: 1 },
-      { cat: "Syrup Drip", name: "Pandan", gudang: 1, bar: "546.5 ml", minLimit: 1 },
-      { cat: "Syrup Drip", name: "Raisin", gudang: 1, bar: "388.2 ml", minLimit: 1 },
-      { cat: "Syrup Drip", name: "Vanilla", gudang: 1, bar: "407.4 ml", minLimit: 1 },
-      { cat: "Syrup Drip", name: "Blueberry", gudang: 1, bar: "342.6 ml", minLimit: 1 },
-      { cat: "Syrup Drip", name: "Peach", gudang: 0, bar: "760 ml", minLimit: 1 },
-      { cat: "Syrup Drip", name: "Hazelnut", gudang: 1, bar: "82.2 ml", minLimit: 1 },
-      { cat: "Syrup Drip", name: "Salted Caramel", gudang: 5, bar: "908.5 ml", minLimit: 1 },
+      { cat: "Syrup Drip", name: "Pistachio", gudang: "2", gudangUnit: "pcs", bar: "307.6", barUnit: "ml", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Syrup Drip", name: "Butterscotch", gudang: "1", gudangUnit: "pcs", bar: "453.5", barUnit: "ml", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Syrup Drip", name: "Pandan", gudang: "1", gudangUnit: "pcs", bar: "546.5", barUnit: "ml", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Syrup Drip", name: "Raisin", gudang: "1", gudangUnit: "pcs", bar: "388.2", barUnit: "ml", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Syrup Drip", name: "Vanilla", gudang: "1", gudangUnit: "pcs", bar: "407.4", barUnit: "ml", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Syrup Drip", name: "Blueberry", gudang: "1", gudangUnit: "pcs", bar: "342.6", barUnit: "ml", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Syrup Drip", name: "Peach", gudang: "0", gudangUnit: "pcs", bar: "760", barUnit: "ml", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Syrup Drip", name: "Hazelnut", gudang: "1", gudangUnit: "pcs", bar: "82.2", barUnit: "ml", minLimit: 1, limitUnit: "pcs" },
+      { cat: "Syrup Drip", name: "Salted Caramel", gudang: "5", gudangUnit: "pcs", bar: "908.5", barUnit: "ml", minLimit: 1, limitUnit: "pcs" },
       // Saos
-      { cat: "Saos", name: "Saos Caramel", gudang: "1 btl (2L)", bar: "200.1 L", minLimit: 1 },
-      { cat: "Saos", name: "Saos Butter", gudang: "2 btl (4L)", bar: "1910 L", minLimit: 1 },
-      { cat: "Saos", name: "Saos Stroberi", gudang: "2 btl (2L)", bar: "353.1 ml", minLimit: 1 },
+      { cat: "Saos", name: "Saos Caramel", gudang: "1 btl (2L)", gudangUnit: "btl", bar: "200.1", barUnit: "L", minLimit: 1, limitUnit: "btl" },
+      { cat: "Saos", name: "Saos Butter", gudang: "2 btl (4L)", gudangUnit: "btl", bar: "1910", barUnit: "L", minLimit: 1, limitUnit: "btl" },
+      { cat: "Saos", name: "Saos Stroberi", gudang: "2 btl (2L)", gudangUnit: "btl", bar: "353.1", barUnit: "ml", minLimit: 1, limitUnit: "btl" },
       // Non-Food
-      { cat: "Non-Food", name: "Thermal Paper", gudang: "89 pcs", bar: "2 pcs", minLimit: 5 },
-      { cat: "Non-Food", name: "Baterai", gudang: "8 pcs", bar: "8 pcs", minLimit: 2 },
-      { cat: "Non-Food", name: "Cup Kopi", gudang: "4 roll", bar: "-", minLimit: 1 },
-      { cat: "Non-Food", name: "Cream Chargers", gudang: "-", bar: "13 pcs", minLimit: 0 }
+      { cat: "Non-Food", name: "Thermal Paper", gudang: "89", gudangUnit: "pcs", bar: "2", barUnit: "pcs", minLimit: 5, limitUnit: "pcs" },
+      { cat: "Non-Food", name: "Baterai", gudang: "8", gudangUnit: "pcs", bar: "8", barUnit: "pcs", minLimit: 2, limitUnit: "pcs" },
+      { cat: "Non-Food", name: "Cup Kopi", gudang: "4", gudangUnit: "roll", bar: "-", barUnit: "pcs", minLimit: 1, limitUnit: "roll" },
+      { cat: "Non-Food", name: "Cream Chargers", gudang: "-", gudangUnit: "pcs", bar: "13", barUnit: "pcs", minLimit: 0, limitUnit: "pcs" }
     ];
+
+    function loadSavedUnits() {
+      try {
+        const saved = localStorage.getItem(UNITS_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed.map(u => String(u).trim()).filter(Boolean);
+        }
+      } catch (e) {}
+      return [...defaultUnits];
+    }
+
+    let currentUnits = loadSavedUnits();
+
+    function saveUnits() {
+      try {
+        localStorage.setItem(UNITS_STORAGE_KEY, JSON.stringify(currentUnits));
+      } catch (e) {}
+    }
 
     function normalizeItem(item) {
       const parsedLimit = Number(item.minLimit);
@@ -359,14 +428,17 @@
         cat: item.cat ?? "",
         name: item.name ?? "",
         gudang: item.gudang ?? "",
+        gudangUnit: item.gudangUnit ?? (currentUnits[0] || "pcs"),
         bar: item.bar ?? "",
-        minLimit: Number.isFinite(parsedLimit) && parsedLimit >= 0 ? parsedLimit : 1
+        barUnit: item.barUnit ?? (currentUnits[0] || "gr"),
+        minLimit: Number.isFinite(parsedLimit) && parsedLimit >= 0 ? parsedLimit : 1,
+        limitUnit: item.limitUnit ?? (currentUnits[0] || "pcs")
       };
     }
 
     function loadSavedData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(DATA_STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) return parsed.map(normalizeItem);
@@ -379,8 +451,85 @@
 
     function saveData() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(currentData));
+        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(currentData));
       } catch (e) {}
+    }
+
+    function getUnitOptionsHtml(selectedUnit) {
+      const list = [...currentUnits];
+      if (selectedUnit && !list.includes(selectedUnit)) {
+        list.unshift(selectedUnit);
+      }
+      if (list.length === 0) {
+        return `<option value="">-</option>`;
+      }
+      return list.map(u =>
+        `<option value="${escapeAttr(u)}" ${u === selectedUnit ? "selected" : ""}>${escapeHtml(u)}</option>`
+      ).join("");
+    }
+
+    function refreshModalUnitSelects() {
+      const gSel = document.getElementById("newGudangUnit");
+      const bSel = document.getElementById("newBarUnit");
+      const lSel = document.getElementById("newMinLimitUnit");
+      const fallback = currentUnits[0] || "pcs";
+      if (gSel) gSel.innerHTML = getUnitOptionsHtml(currentUnits.includes("pcs") ? "pcs" : fallback);
+      if (bSel) bSel.innerHTML = getUnitOptionsHtml(currentUnits.includes("gr") ? "gr" : fallback);
+      if (lSel) lSel.innerHTML = getUnitOptionsHtml(currentUnits.includes("pcs") ? "pcs" : fallback);
+    }
+
+    function openUnitModal() {
+      document.getElementById("newUnitInput").value = "";
+      renderUnitManager();
+      const modal = document.getElementById("unitModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeUnitModal() {
+      const modal = document.getElementById("unitModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function renderUnitManager() {
+      const container = document.getElementById("unitManagerList");
+      if (currentUnits.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-sm text-slate-500">Belum ada unit satuan. Tambahkan unit di atas.</div>`;
+        return;
+      }
+
+      container.innerHTML = currentUnits.map((unit, idx) => `
+        <div class="p-3 flex items-center justify-between gap-3 bg-white hover:bg-slate-50">
+          <span class="px-2.5 py-1 bg-slate-100 text-slate-800 font-bold text-xs rounded-md border border-slate-200">${escapeHtml(unit)}</span>
+          <button onclick="deleteUnit(${idx})" class="px-3 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold rounded-lg transition flex items-center gap-1">
+            <i class="fa-solid fa-trash-can"></i> Hapus Unit
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function addUnit(event) {
+      event.preventDefault();
+      const input = document.getElementById("newUnitInput");
+      const unit = input.value.trim();
+      if (!unit) return;
+      if (!currentUnits.includes(unit)) {
+        currentUnits.push(unit);
+        saveUnits();
+        refreshModalUnitSelects();
+        renderTable();
+        renderUnitManager();
+      }
+      input.value = "";
+    }
+
+    function deleteUnit(idx) {
+      currentUnits.splice(idx, 1);
+      saveUnits();
+      refreshModalUnitSelects();
+      renderTable();
+      renderUnitManager();
     }
 
     function switchPage(pageName) {
@@ -399,14 +548,14 @@
         badge.textContent = "Page · Stok Gudang";
         title.textContent = "LAPORAN STOK GUDANG";
         subtitle.textContent = "Khusus Inventori & Stok Area Gudang";
-        note.textContent = "* Page Stok Gudang menampilkan stok Gudang, limit terendah, dan status. Untuk Stok Bar harian, buka Page Stok Harian.";
+        note.textContent = "* Pilih satuan (gr, ml, pcs, dll.) pada Stok Gudang maupun Limit Terendah. Untuk Stok Bar harian, buka Page Stok Harian.";
       } else {
         btnHarian.className = "px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 bg-blue-600 text-white shadow";
         btnGudang.className = "px-4 py-2.5 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200";
         badge.textContent = "Page · Stok Harian Operasional";
         title.textContent = "LAPORAN STOK HARIAN OPERASIONAL";
         subtitle.textContent = "Rekap Stok Bar Harian";
-        note.textContent = "* Page Stok Harian menampilkan Stok Bar tanpa kolom Stok Gudang. Untuk Stok Gudang, buka Page Stok Gudang.";
+        note.textContent = "* Pilih satuan (gr, ml, pcs, dll.) pada Stok Bar maupun Limit Terendah. Untuk Stok Gudang, buka Page Stok Gudang.";
       }
 
       renderTable();
@@ -419,8 +568,8 @@
           <tr>
             <th class="col-cat p-3 w-44">Kategori</th>
             <th class="col-name p-3">Nama Barang</th>
-            <th class="col-num p-3 text-center w-36">Stok Gudang</th>
-            <th class="col-num p-3 text-center w-36">Limit Terendah</th>
+            <th class="col-num p-3 text-center w-40">Stok Gudang</th>
+            <th class="col-num p-3 text-center w-40">Limit Terendah</th>
             <th class="col-status p-3 text-center w-36">Status Gudang</th>
             <th class="col-del no-print p-3 text-center w-24">Aksi</th>
           </tr>
@@ -430,8 +579,8 @@
           <tr>
             <th class="col-cat p-3 w-44">Kategori</th>
             <th class="col-name p-3">Nama Barang</th>
-            <th class="col-num p-3 text-center w-36">Stok Bar</th>
-            <th class="col-num p-3 text-center w-36">Limit Terendah</th>
+            <th class="col-num p-3 text-center w-40">Stok Bar</th>
+            <th class="col-num p-3 text-center w-40">Limit Terendah</th>
             <th class="col-status p-3 text-center w-36">Status</th>
             <th class="col-del no-print p-3 text-center w-24">Aksi</th>
           </tr>
@@ -453,13 +602,14 @@
       const targetVal = activePage === "gudang" ? item.gudang : item.bar;
       const numVal = extractNumericValue(targetVal);
       const limit = Number.isFinite(Number(item.minLimit)) ? Number(item.minLimit) : 1;
+      const lUnit = item.limitUnit ? ` ${item.limitUnit}` : "";
 
       if (numVal !== null) {
         if (numVal <= 0) {
           return `<span class="px-2 py-1 bg-rose-100 text-rose-800 text-xs font-semibold rounded inline-block">Habis</span>`;
         }
         if (numVal <= limit) {
-          return `<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded inline-block">Kritis (&le; ${limit})</span>`;
+          return `<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded inline-block">Kritis (&le; ${limit}${escapeHtml(lUnit)})</span>`;
         }
         return `<span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded inline-block">Aman</span>`;
       }
@@ -517,33 +667,44 @@
 
         const statusBadge = getStatusBadge(item);
 
-        const stockCellHtml = activePage === "gudang" ? `
-          <td class="col-num p-2.5 text-center">
-            <input type="text" value="${escapeAttr(item.gudang)}" onchange="updateField(${index}, 'gudang', this.value)"
-              title="Edit stok gudang secara bebas"
-              class="editable-stock w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
-            <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(item.gudang)}</span>
-          </td>
-        ` : `
-          <td class="col-num p-2.5 text-center">
-            <input type="text" value="${escapeAttr(item.bar)}" onchange="updateField(${index}, 'bar', this.value)"
-              title="Edit stok bar secara bebas"
-              class="editable-stock w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
-            <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(item.bar)}</span>
-          </td>
-        `;
+        const stockVal = activePage === "gudang" ? item.gudang : item.bar;
+        const stockField = activePage === "gudang" ? "gudang" : "bar";
+        const stockUnit = activePage === "gudang" ? item.gudangUnit : item.barUnit;
+        const stockUnitField = activePage === "gudang" ? "gudangUnit" : "barUnit";
+
+        const stockDisplayText = `${stockVal}${stockUnit ? " " + stockUnit : ""}`;
+        const limitDisplayText = `${item.minLimit}${item.limitUnit ? " " + item.limitUnit : ""}`;
 
         const row = document.createElement("tr");
         row.className = "hover:bg-slate-50 transition";
         row.innerHTML = `
           <td class="col-cat p-2.5 font-semibold text-slate-700">${escapeHtml(item.cat)}</td>
           <td class="col-name p-2.5 font-bold text-slate-900">${escapeHtml(item.name)}</td>
-          ${stockCellHtml}
           <td class="col-num p-2.5 text-center">
-            <input type="number" step="any" min="0" value="${escapeAttr(item.minLimit)}" onchange="updateField(${index}, 'minLimit', this.value)"
-              title="Edit batas limit terendah item ini"
-              class="editable-stock w-20 sm:w-24 mx-auto text-center bg-amber-50/60 hover:bg-amber-100/70 focus:bg-white border border-amber-200 focus:border-blue-400 rounded py-1 font-semibold text-slate-800 focus:outline-none">
-            <span class="export-text export-text-center font-semibold text-slate-800">${escapeHtml(item.minLimit)}</span>
+            <div class="inline-flex items-center justify-center gap-1">
+              <input type="text" value="${escapeAttr(stockVal)}" onchange="updateField(${index}, '${stockField}', this.value)"
+                title="Edit nilai stok"
+                class="editable-stock w-16 sm:w-20 text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
+              <select onchange="updateField(${index}, '${stockUnitField}', this.value)"
+                title="Pilih satuan stok"
+                class="editable-unit bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded px-1.5 py-1 text-xs font-semibold text-slate-700 focus:outline-none">
+                ${getUnitOptionsHtml(stockUnit)}
+              </select>
+            </div>
+            <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(stockDisplayText)}</span>
+          </td>
+          <td class="col-num p-2.5 text-center">
+            <div class="inline-flex items-center justify-center gap-1">
+              <input type="number" step="any" min="0" value="${escapeAttr(item.minLimit)}" onchange="updateField(${index}, 'minLimit', this.value)"
+                title="Edit batas limit terendah"
+                class="editable-stock w-16 sm:w-20 text-center bg-amber-50/60 hover:bg-amber-100/70 focus:bg-white border border-amber-200 focus:border-blue-400 rounded py-1 font-semibold text-slate-800 focus:outline-none">
+              <select onchange="updateField(${index}, 'limitUnit', this.value)"
+                title="Pilih satuan limit terendah"
+                class="editable-unit bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded px-1.5 py-1 text-xs font-semibold text-slate-800 focus:outline-none">
+                ${getUnitOptionsHtml(item.limitUnit)}
+              </select>
+            </div>
+            <span class="export-text export-text-center font-semibold text-slate-800">${escapeHtml(limitDisplayText)}</span>
           </td>
           <td class="col-status p-2.5 text-center">${statusBadge}</td>
           <td class="col-del no-print p-2.5 text-center whitespace-nowrap">
@@ -607,7 +768,7 @@
         <div class="p-3 flex items-center justify-between gap-3 bg-white hover:bg-slate-50">
           <div class="min-w-0">
             <div class="font-bold text-slate-800 text-sm truncate">${escapeHtml(item.name || "(Tanpa Nama)")}</div>
-            <div class="text-xs text-slate-500">Kategori: ${escapeHtml(item.cat || "(Tanpa Kategori)")} · Bar: ${escapeHtml(item.bar)} · Gudang: ${escapeHtml(item.gudang)}</div>
+            <div class="text-xs text-slate-500">Kategori: ${escapeHtml(item.cat || "(Tanpa Kategori)")} · Bar: ${escapeHtml(item.bar)} ${escapeHtml(item.barUnit)} · Gudang: ${escapeHtml(item.gudang)} ${escapeHtml(item.gudangUnit)}</div>
           </div>
           <button onclick="deleteItem(${index})" class="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shrink-0">
             <i class="fa-solid fa-trash-can"></i> Hapus
@@ -732,6 +893,7 @@
     }
 
     function openAddModal() {
+      refreshModalUnitSelects();
       const modal = document.getElementById("addModal");
       const currentFilter = document.getElementById("categoryFilter").value;
       if (currentFilter && currentFilter !== "ALL") {
@@ -740,9 +902,9 @@
         document.getElementById("newCat").value = "";
       }
       document.getElementById("newName").value = "";
-      document.getElementById("newGudang").value = "0";
-      document.getElementById("newBar").value = "0 gr";
-      document.getElementById("newMinLimit").value = "1";
+      document.getElementById("newGudangVal").value = "0";
+      document.getElementById("newBarVal").value = "0";
+      document.getElementById("newMinLimitVal").value = "1";
       modal.classList.remove("hidden");
       modal.classList.add("flex");
       document.getElementById("newName").focus();
@@ -758,9 +920,12 @@
       event.preventDefault();
       const cat = document.getElementById("newCat").value.trim();
       const name = document.getElementById("newName").value.trim();
-      const gudang = document.getElementById("newGudang").value.trim() || "0";
-      const bar = document.getElementById("newBar").value.trim() || "-";
-      const minLimit = Number(document.getElementById("newMinLimit").value);
+      const gudang = document.getElementById("newGudangVal").value.trim() || "0";
+      const gudangUnit = document.getElementById("newGudangUnit").value || "";
+      const bar = document.getElementById("newBarVal").value.trim() || "0";
+      const barUnit = document.getElementById("newBarUnit").value || "";
+      const minLimit = Number(document.getElementById("newMinLimitVal").value);
+      const limitUnit = document.getElementById("newMinLimitUnit").value || "";
 
       if (!cat || !name) return;
 
@@ -768,8 +933,11 @@
         cat,
         name,
         gudang,
+        gudangUnit,
         bar,
-        minLimit: Number.isFinite(minLimit) && minLimit >= 0 ? minLimit : 1
+        barUnit,
+        minLimit: Number.isFinite(minLimit) && minLimit >= 0 ? minLimit : 1,
+        limitUnit
       });
       saveData();
       closeAddModal();
@@ -778,7 +946,10 @@
 
     function resetData() {
       currentData = defaultData.map(normalizeItem);
+      currentUnits = [...defaultUnits];
       saveData();
+      saveUnits();
+      refreshModalUnitSelects();
       renderTable();
     }
 
@@ -800,7 +971,7 @@
           scale: 2,
           useCORS: true,
           backgroundColor: "#ffffff",
-          windowWidth: 1220,
+          windowWidth: 1240,
           scrollX: 0,
           scrollY: 0
         });
@@ -822,6 +993,7 @@
     }
 
     // Initial render
+    refreshModalUnitSelects();
     switchPage("harian");
   </script>
 </body>
