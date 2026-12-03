@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laporan Stok Harian Operasional</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white; font-size: 12pt; }
+      .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .shadow-xl { box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 font-sans p-4 md:p-8">
+
+  <div class="max-w-6xl mx-auto space-y-6">
+    
+    <!-- BAR NAVIGASI & AKSI -->
+    <div class="no-print bg-white p-4 rounded-xl shadow-md flex flex-wrap justify-between items-center gap-4">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
+        <p class="text-xs text-slate-500">Edit data stok lalu cetak/download sebagai gambar PNG</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="resetData()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-lg transition flex items-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i> Reset
+        </button>
+        <button onclick="exportPNG()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-file-image"></i> Download Gambar (PNG)
+        </button>
+        <button onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-print"></i> Cetak / PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- AREA LAPORAN DITANGKAP SEBAGAI GAMBAR -->
+    <div id="captureArea" class="bg-white p-6 md:p-8 rounded-2xl shadow-xl space-y-6 border border-slate-200">
+      
+      <!-- HEADER LAPORAN -->
+      <div class="border-b pb-4 flex flex-col md:flex-row justify-between md:items-end gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report</span>
+          <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">LAPORAN STOK HARIAN OPERASIONAL</h2>
+          <p class="text-sm text-slate-500 font-medium">Area Gudang & Bar</p>
+        </div>
+        <div class="text-left md:text-right">
+          <span class="inline-block px-3 py-1 bg-slate-100 text-slate-700 font-semibold text-sm rounded-md border border-slate-300">
+            <i class="fa-regular fa-calendar-check mr-1"></i> 29 September 2026
+          </span>
+        </div>
+      </div>
+
+      <!-- FILTER KHUSUS WEB -->
+      <div class="no-print flex flex-col md:flex-row gap-3 justify-between items-center bg-slate-50 p-3 rounded-lg border border-slate-200">
+        <div class="relative w-full md:w-64">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+          <input type="text" id="searchInput" oninput="renderTable()" placeholder="Cari nama barang..." class="w-full pl-9 pr-3 py-1.5 text-sm rounded-md border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </div>
+        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+          <select id="categoryFilter" onchange="renderTable()" class="px-3 py-1.5 text-sm rounded-md border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL">Semua Kategori</option>
+            <option value="Powder">Powder</option>
+            <option value="Vicenza">Vicenza</option>
+            <option value="Syrup Drip">Syrup Drip</option>
+            <option value="Saos">Saos</option>
+            <option value="Non-Food">Non-Food</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TABEL REKAP UTAMA -->
+      <div class="overflow-x-auto rounded-lg border border-slate-200">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
+            <tr>
+              <th class="p-3">Kategori</th>
+              <th class="p-3">Nama Barang</th>
+              <th class="p-3 text-center w-36">Stok Gudang</th>
+              <th class="p-3 text-center w-36">Stok Bar</th>
+              <th class="p-3 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="stockTableBody" class="divide-y divide-slate-200">
+            <!-- Data di-render lewat JavaScript -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- CATATAN FOOTER -->
+      <div class="pt-4 border-t text-xs text-slate-500 flex justify-between items-center">
+        <p>* Ketuk angka pada kolom Gudang / Bar untuk mengedit stok secara langsung.</p>
+        <p>Laporan Sistem Operasional Coffee & Bar</p>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const defaultData = [
+      // Powder
+      { cat: "Powder", name: "Matcha", gudang: 8, bar: "373.8 gr", status: "normal" },
+      { cat: "Powder", name: "Coklat", gudang: 8, bar: "627.5 gr", status: "normal" },
+      { cat: "Powder", name: "Red Velvet", gudang: 3, bar: "1058 gr", status: "normal" },
+      { cat: "Powder", name: "Taro", gudang: 1, bar: "987.5 gr", status: "warning" },
+      { cat: "Powder", name: "Vanilla", gudang: 2, bar: "1102 gr", status: "normal" },
+      { cat: "Powder", name: "Lemon Tea", gudang: 3, bar: "1679 gr", status: "normal" },
+      { cat: "Powder", name: "Leci Tea", gudang: 7, bar: "1377 gr", status: "normal" },
+      { cat: "Powder", name: "Cheese Cream", gudang: 8, bar: "4875 gr", status: "normal" },
+      // Vicenza
+      { cat: "Vicenza", name: "Lemon", gudang: 8, bar: "720 gr", status: "normal" },
+      { cat: "Vicenza", name: "Stroberi", gudang: 3, bar: "237.1 gr", status: "normal" },
+      { cat: "Vicenza", name: "Orange", gudang: 6, bar: "786.5 gr", status: "normal" },
+      { cat: "Vicenza", name: "Leci", gudang: 3, bar: "112.3 kg", status: "normal" },
+      { cat: "Vicenza", name: "Manggo", gudang: 5, bar: "443 gr", status: "normal" },
+      // Syrup Drip
+      { cat: "Syrup Drip", name: "Pistachio", gudang: 2, bar: "307.6 ml", status: "normal" },
+      { cat: "Syrup Drip", name: "Butterscotch", gudang: 1, bar: "453.5 ml", status: "warning" },
+      { cat: "Syrup Drip", name: "Pandan", gudang: 1, bar: "546.5 ml", status: "warning" },
+      { cat: "Syrup Drip", name: "Raisin", gudang: 1, bar: "388.2 ml", status: "warning" },
+      { cat: "Syrup Drip", name: "Vanilla", gudang: 1, bar: "407.4 ml", status: "warning" },
+      { cat: "Syrup Drip", name: "Blueberry", gudang: 1, bar: "342.6 ml", status: "warning" },
+      { cat: "Syrup Drip", name: "Peach", gudang: 0, bar: "760 ml", status: "danger" },
+      { cat: "Syrup Drip", name: "Hazelnut", gudang: 1, bar: "82.2 ml", status: "warning" },
+      { cat: "Syrup Drip", name: "Salted Caramel", gudang: 5, bar: "908.5 ml", status: "normal" },
+      // Saos
+      { cat: "Saos", name: "Saos Caramel", gudang: "1 btl (2L)", bar: "200.1 L", status: "normal" },
+      { cat: "Saos", name: "Saos Butter", gudang: "2 btl (4L)", bar: "1910 L", status: "normal" },
+      { cat: "Saos", name: "Saos Stroberi", gudang: "2 btl (2L)", bar: "353.1 ml", status: "normal" },
+      // Non-Food
+      { cat: "Non-Food", name: "Thermal Paper", gudang: "89 pcs", bar: "2 pcs", status: "normal" },
+      { cat: "Non-Food", name: "Baterai", gudang: "8 pcs", bar: "8 pcs", status: "normal" },
+      { cat: "Non-Food", name: "Cup Kopi", gudang: "4 roll", bar: "-", status: "normal" },
+      { cat: "Non-Food", name: "Cream Chargers", gudang: "-", bar: "13 pcs", status: "normal" }
+    ];
+
+    let currentData = JSON.parse(JSON.stringify(defaultData));
+
+    function renderTable() {
+      const tbody = document.getElementById("stockTableBody");
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const catFilter = document.getElementById("categoryFilter").value;
+
+      tbody.innerHTML = "";
+
+      currentData.forEach((item, index) => {
+        if (catFilter !== "ALL" && item.cat !== catFilter) return;
+        if (search && !item.name.toLowerCase().includes(search)) return;
+
+        let statusBadge = `<span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded">Aman</span>`;
+        if (item.gudang == 0 || item.gudang === "0") {
+          statusBadge = `<span class="px-2 py-1 bg-rose-100 text-rose-800 text-xs font-semibold rounded">Habis</span>`;
+        } else if (item.gudang == 1 || item.gudang === "1") {
+          statusBadge = `<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded">Kritis</span>`;
+        }
+
+        const row = document.createElement("tr");
+        row.className = "hover:bg-slate-50 transition";
+        row.innerHTML = `
+          <td class="p-3 font-semibold text-slate-600">${item.cat}</td>
+          <td class="p-3 font-bold text-slate-800">${item.name}</td>
+          <td class="p-3 text-center">
+            <input type="text" value="${item.gudang}" onchange="updateStock(${index}, 'gudang', this.value)" 
+              class="w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
+          </td>
+          <td class="p-3 text-center">
+            <input type="text" value="${item.bar}" onchange="updateStock(${index}, 'bar', this.value)" 
+              class="w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
+          </td>
+          <td class="p-3 text-center">${statusBadge}</td>
+        `;
+        tbody.appendChild(row);
+      });
+    }
+
+    function updateStock(index, field, value) {
+      currentData[index][field] = value;
+      renderTable();
+    }
+
+    function resetData() {
+      currentData = JSON.parse(JSON.stringify(defaultData));
+      renderTable();
+    }
+
+    function exportPNG() {
+      const element = document.getElementById("captureArea");
+      html2canvas(element, { scale: 2 }).then(canvas => {
+        const link = document.createElement("a");
+        link.download = "Laporan_Stok_29Sep2026.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+
+    // Initial render
+    renderTable();
+  </script>
+</body>
+</html>
