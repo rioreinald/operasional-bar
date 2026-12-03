@@ -3,15 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Stok Harian Operasional v4</title>
+  <title>Laporan Stok Harian Operasional v5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
+    /* Mode khusus saat merender gambar PNG agar seluruh tabel tampil utuh dan rapi */
+    .export-mode #captureArea {
+      width: 1120px !important;
+      max-width: none !important;
+      padding: 28px !important;
+      background: #ffffff !important;
+      border-radius: 12px !important;
+    }
+    .export-mode .no-print {
+      display: none !important;
+    }
+    .export-mode .table-scroll-wrap {
+      overflow: visible !important;
+    }
+    .export-mode table {
+      width: 100% !important;
+      min-width: 100% !important;
+      table-layout: fixed !important;
+      border-collapse: collapse !important;
+    }
+    .export-mode th,
+    .export-mode td {
+      white-space: normal !important;
+      word-break: break-word !important;
+    }
+    .export-mode input.editable-cell {
+      width: 100% !important;
+      border: 1px solid #cbd5e1 !important;
+      background: #ffffff !important;
+      color: #0f172a !important;
+      padding: 4px 6px !important;
+      font-size: 13px !important;
+      line-height: 1.35 !important;
+      height: auto !important;
+      overflow: visible !important;
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: white; font-size: 12pt; }
-      .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      .table-scroll-wrap { overflow: visible !important; }
+      table { min-width: 100% !important; }
       .shadow-xl { box-shadow: none !important; }
     }
   </style>
@@ -25,9 +63,9 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v4 · Edit Bebas, Hapus Kategori & Limit Terendah</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v5 · PNG Full Tabel Tanpa Terpotong</span>
         </div>
-        <p class="text-xs text-slate-500 mt-0.5">Edit kategori, nama barang, stok, dan limit terendah per item secara bebas, lalu download PNG atau cetak</p>
+        <p class="text-xs text-slate-500 mt-0.5">Edit kategori, nama barang, stok, dan limit terendah secara bebas, lalu download PNG atau cetak</p>
       </div>
       <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
         <button onclick="openAddModal()" class="flex-1 sm:flex-initial px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
@@ -39,7 +77,7 @@
         <button onclick="resetData()" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-semibold rounded-lg transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-rotate-left"></i> Reset
         </button>
-        <button onclick="exportPNG()" class="flex-1 sm:flex-initial px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
+        <button id="btnExportPng" onclick="exportPNG()" class="flex-1 sm:flex-initial px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-file-image"></i> Download PNG
         </button>
         <button onclick="window.print()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow transition flex items-center justify-center gap-2">
@@ -54,7 +92,7 @@
       <!-- HEADER LAPORAN -->
       <div class="border-b pb-4 flex flex-col md:flex-row justify-between md:items-end gap-2">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v4</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v5</span>
           <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900">LAPORAN STOK HARIAN OPERASIONAL</h2>
           <p class="text-sm text-slate-500 font-medium">Area Gudang & Bar</p>
         </div>
@@ -85,7 +123,7 @@
       </div>
 
       <!-- TABEL REKAP UTAMA -->
-      <div class="overflow-x-auto rounded-lg border border-slate-200">
+      <div class="table-scroll-wrap overflow-x-auto rounded-lg border border-slate-200">
         <table class="w-full text-left text-sm min-w-[760px]">
           <thead class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
             <tr>
@@ -94,7 +132,7 @@
               <th class="p-3 text-center w-32">Stok Gudang</th>
               <th class="p-3 text-center w-32">Stok Bar</th>
               <th class="p-3 text-center w-32">Limit Terendah</th>
-              <th class="p-3 text-center w-28">Status</th>
+              <th class="p-3 text-center w-32">Status</th>
               <th class="no-print p-3 text-center w-16">Hapus</th>
             </tr>
           </thead>
@@ -176,7 +214,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stok_harian_29sep2026_v4";
+    const STORAGE_KEY = "stok_harian_29sep2026_v5";
 
     const defaultData = [
       // Powder
@@ -261,15 +299,15 @@
 
       if (numGudang !== null) {
         if (numGudang <= 0) {
-          return `<span class="px-2 py-1 bg-rose-100 text-rose-800 text-xs font-semibold rounded">Habis</span>`;
+          return `<span class="px-2 py-1 bg-rose-100 text-rose-800 text-xs font-semibold rounded inline-block">Habis</span>`;
         }
         if (numGudang <= limit) {
-          return `<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded">Kritis (≤ ${limit})</span>`;
+          return `<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded inline-block">Kritis (&le; ${limit})</span>`;
         }
-        return `<span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded">Aman</span>`;
+        return `<span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded inline-block">Aman</span>`;
       }
 
-      return `<span class="px-2 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded">Info</span>`;
+      return `<span class="px-2 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded inline-block">Info</span>`;
     }
 
     function syncCategoryOptions() {
@@ -328,28 +366,28 @@
             <input type="text" value="${escapeAttr(item.cat)}" onchange="updateField(${index}, 'cat', this.value)"
               title="Edit kategori secara bebas"
               placeholder="Kategori..."
-              class="w-full bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 focus:border-blue-400 rounded px-2 py-1 font-semibold text-slate-700 focus:outline-none">
+              class="editable-cell w-full bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 focus:border-blue-400 rounded px-2 py-1 font-semibold text-slate-700 focus:outline-none">
           </td>
           <td class="p-2.5">
             <input type="text" value="${escapeAttr(item.name)}" onchange="updateField(${index}, 'name', this.value)"
               title="Edit nama barang secara bebas"
               placeholder="Nama barang..."
-              class="w-full bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded px-2 py-1 font-bold text-slate-800 focus:outline-none">
+              class="editable-cell w-full bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded px-2 py-1 font-bold text-slate-800 focus:outline-none">
           </td>
           <td class="p-2.5 text-center">
             <input type="text" value="${escapeAttr(item.gudang)}" onchange="updateField(${index}, 'gudang', this.value)"
               title="Edit stok gudang secara bebas"
-              class="w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
+              class="editable-cell w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
           </td>
           <td class="p-2.5 text-center">
             <input type="text" value="${escapeAttr(item.bar)}" onchange="updateField(${index}, 'bar', this.value)"
               title="Edit stok bar secara bebas"
-              class="w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
+              class="editable-cell w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
           </td>
           <td class="p-2.5 text-center">
             <input type="number" step="any" min="0" value="${escapeAttr(item.minLimit)}" onchange="updateField(${index}, 'minLimit', this.value)"
               title="Edit batas limit terendah item ini"
-              class="w-24 mx-auto text-center bg-amber-50/60 hover:bg-amber-100/70 focus:bg-white border border-amber-200 focus:border-blue-400 rounded py-1 font-semibold text-slate-800 focus:outline-none">
+              class="editable-cell w-24 mx-auto text-center bg-amber-50/60 hover:bg-amber-100/70 focus:bg-white border border-amber-200 focus:border-blue-400 rounded py-1 font-semibold text-slate-800 focus:outline-none">
           </td>
           <td class="p-2.5 text-center">${statusBadge}</td>
           <td class="no-print p-2.5 text-center">
@@ -480,14 +518,43 @@
       renderTable();
     }
 
-    function exportPNG() {
+    async function exportPNG() {
+      const btn = document.getElementById("btnExportPng");
+      const originalHtml = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses PNG...`;
+      }
+
       const element = document.getElementById("captureArea");
-      html2canvas(element, { scale: 2 }).then(canvas => {
+      document.body.classList.add("export-mode");
+
+      // Beri jeda singkat agar reflow layout tabel penuh selesai sebelum ditangkap
+      await new Promise(resolve => setTimeout(resolve, 120));
+
+      try {
+        const canvas = await html2canvas(element, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          windowWidth: 1200,
+          scrollX: 0,
+          scrollY: 0
+        });
+
         const link = document.createElement("a");
-        link.download = "Laporan_Stok_29Sep2026.png";
+        link.download = "Laporan_Stok_29Sep2026_Full.png";
         link.href = canvas.toDataURL("image/png");
         link.click();
-      });
+      } catch (err) {
+        alert("Gagal membuat gambar PNG. Silakan coba lagi.");
+      } finally {
+        document.body.classList.remove("export-mode");
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }
     }
 
     // Initial render
