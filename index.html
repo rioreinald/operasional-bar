@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Stok Harian Operasional v5</title>
+  <title>Laporan Stok Harian Operasional v6</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    /* Mode khusus saat merender gambar PNG agar seluruh tabel tampil utuh dan rapi */
+    /* Mode khusus saat merender gambar PNG agar seluruh tabel tampil utuh dan teks tidak terpotong */
     .export-mode #captureArea {
       width: 1120px !important;
       max-width: none !important;
@@ -32,17 +32,26 @@
     .export-mode td {
       white-space: normal !important;
       word-break: break-word !important;
-    }
-    .export-mode input.editable-cell {
-      width: 100% !important;
-      border: 1px solid #cbd5e1 !important;
-      background: #ffffff !important;
-      color: #0f172a !important;
-      padding: 4px 6px !important;
-      font-size: 13px !important;
-      line-height: 1.35 !important;
-      height: auto !important;
       overflow: visible !important;
+    }
+    /* Sembunyikan input saat export PNG dan tampilkan teks polos yang rapi agar tidak pernah terpotong */
+    .export-mode input.editable-cell {
+      display: none !important;
+    }
+    .export-text {
+      display: none;
+    }
+    .export-mode .export-text {
+      display: inline-block !important;
+      width: 100%;
+      padding: 4px 6px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #0f172a;
+      word-break: break-word;
+    }
+    .export-mode .export-text-center {
+      text-align: center !important;
     }
 
     @media print {
@@ -63,7 +72,7 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v5 · PNG Full Tabel Tanpa Terpotong</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v6 · Teks PNG Utuh Tanpa Terpotong</span>
         </div>
         <p class="text-xs text-slate-500 mt-0.5">Edit kategori, nama barang, stok, dan limit terendah secara bebas, lalu download PNG atau cetak</p>
       </div>
@@ -92,7 +101,7 @@
       <!-- HEADER LAPORAN -->
       <div class="border-b pb-4 flex flex-col md:flex-row justify-between md:items-end gap-2">
         <div>
-          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v5</span>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Operational Report · v6</span>
           <h2 class="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900">LAPORAN STOK HARIAN OPERASIONAL</h2>
           <p class="text-sm text-slate-500 font-medium">Area Gudang & Bar</p>
         </div>
@@ -214,7 +223,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "stok_harian_29sep2026_v5";
+    const STORAGE_KEY = "stok_harian_29sep2026_v6";
 
     const defaultData = [
       // Powder
@@ -367,27 +376,32 @@
               title="Edit kategori secara bebas"
               placeholder="Kategori..."
               class="editable-cell w-full bg-slate-50 hover:bg-slate-100 focus:bg-white border border-slate-200 focus:border-blue-400 rounded px-2 py-1 font-semibold text-slate-700 focus:outline-none">
+            <span class="export-text font-semibold text-slate-700">${escapeHtml(item.cat)}</span>
           </td>
           <td class="p-2.5">
             <input type="text" value="${escapeAttr(item.name)}" onchange="updateField(${index}, 'name', this.value)"
               title="Edit nama barang secara bebas"
               placeholder="Nama barang..."
               class="editable-cell w-full bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded px-2 py-1 font-bold text-slate-800 focus:outline-none">
+            <span class="export-text font-bold text-slate-900">${escapeHtml(item.name)}</span>
           </td>
           <td class="p-2.5 text-center">
             <input type="text" value="${escapeAttr(item.gudang)}" onchange="updateField(${index}, 'gudang', this.value)"
               title="Edit stok gudang secara bebas"
               class="editable-cell w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
+            <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(item.gudang)}</span>
           </td>
           <td class="p-2.5 text-center">
             <input type="text" value="${escapeAttr(item.bar)}" onchange="updateField(${index}, 'bar', this.value)"
               title="Edit stok bar secara bebas"
               class="editable-cell w-full text-center bg-transparent hover:bg-slate-100 focus:bg-white border border-transparent focus:border-blue-400 rounded py-1 font-medium text-slate-800 focus:outline-none">
+            <span class="export-text export-text-center font-medium text-slate-800">${escapeHtml(item.bar)}</span>
           </td>
           <td class="p-2.5 text-center">
             <input type="number" step="any" min="0" value="${escapeAttr(item.minLimit)}" onchange="updateField(${index}, 'minLimit', this.value)"
               title="Edit batas limit terendah item ini"
               class="editable-cell w-24 mx-auto text-center bg-amber-50/60 hover:bg-amber-100/70 focus:bg-white border border-amber-200 focus:border-blue-400 rounded py-1 font-semibold text-slate-800 focus:outline-none">
+            <span class="export-text export-text-center font-semibold text-slate-800">${escapeHtml(item.minLimit)}</span>
           </td>
           <td class="p-2.5 text-center">${statusBadge}</td>
           <td class="no-print p-2.5 text-center">
@@ -529,8 +543,7 @@
       const element = document.getElementById("captureArea");
       document.body.classList.add("export-mode");
 
-      // Beri jeda singkat agar reflow layout tabel penuh selesai sebelum ditangkap
-      await new Promise(resolve => setTimeout(resolve, 120));
+      await new Promise(resolve => setTimeout(resolve, 150));
 
       try {
         const canvas = await html2canvas(element, {
