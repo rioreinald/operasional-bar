@@ -86,6 +86,11 @@
       text-align: center !important;
     }
 
+    .category-table-block {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: white; font-size: 12pt; }
@@ -185,16 +190,9 @@
         </div>
       </div>
 
-      <!-- TABEL REKAP UTAMA -->
-      <div class="table-scroll-wrap overflow-x-auto rounded-lg border border-slate-200">
-        <table class="stock-table w-full text-left text-sm min-w-[700px]">
-          <thead id="stockTableHead" class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
-            <!-- Header tabel di-render sesuai page aktif -->
-          </thead>
-          <tbody id="stockTableBody" class="divide-y divide-slate-200">
-            <!-- Data di-render lewat JavaScript -->
-          </tbody>
-        </table>
+      <!-- DAFTAR TABEL PER KATEGORI -->
+      <div id="categoryTablesContainer" class="space-y-6">
+        <!-- Tabel per kategori di-render lewat JavaScript -->
       </div>
 
       <!-- CATATAN FOOTER -->
@@ -594,10 +592,9 @@
       renderTable();
     }
 
-    function renderTableHeader() {
-      const thead = document.getElementById("stockTableHead");
+    function getTableHeaderHtml() {
       if (activePage === "gudang") {
-        thead.innerHTML = `
+        return `
           <tr>
             <th class="col-cat p-3 w-44">Kategori</th>
             <th class="col-name p-3">Nama Barang</th>
@@ -607,18 +604,17 @@
             <th class="col-del no-print p-3 text-center w-24">Aksi</th>
           </tr>
         `;
-      } else {
-        thead.innerHTML = `
-          <tr>
-            <th class="col-cat p-3 w-44">Kategori</th>
-            <th class="col-name p-3">Nama Barang</th>
-            <th class="col-num p-3 text-center w-40">Stok Bar</th>
-            <th class="col-num p-3 text-center w-40">Limit Terendah</th>
-            <th class="col-status p-3 text-center w-36">Status</th>
-            <th class="col-del no-print p-3 text-center w-24">Aksi</th>
-          </tr>
-        `;
       }
+      return `
+        <tr>
+          <th class="col-cat p-3 w-44">Kategori</th>
+          <th class="col-name p-3">Nama Barang</th>
+          <th class="col-num p-3 text-center w-40">Stok Bar</th>
+          <th class="col-num p-3 text-center w-40">Limit Terendah</th>
+          <th class="col-status p-3 text-center w-36">Status</th>
+          <th class="col-del no-print p-3 text-center w-24">Aksi</th>
+        </tr>
+      `;
     }
 
     function extractNumericValue(val) {
@@ -686,36 +682,19 @@
       return String(str).replace(/"/g, "&quot;");
     }
 
-    function renderTable() {
-      renderTableHeader();
-      syncCategoryOptions();
-      const tbody = document.getElementById("stockTableBody");
-      const search = document.getElementById("searchInput").value.toLowerCase().trim();
-      const catFilter = document.getElementById("categoryFilter").value;
+    function buildItemRowHtml(item, index) {
+      const statusBadge = getStatusBadge(item);
 
-      tbody.innerHTML = "";
+      const stockVal = activePage === "gudang" ? item.gudang : item.bar;
+      const stockField = activePage === "gudang" ? "gudang" : "bar";
+      const stockUnit = activePage === "gudang" ? item.gudangUnit : item.barUnit;
+      const stockUnitField = activePage === "gudang" ? "gudangUnit" : "barUnit";
 
-      currentData.forEach((item, index) => {
-        if (catFilter !== "ALL" && String(item.cat).trim() !== catFilter) return;
-        if (
-          search &&
-          !String(item.name).toLowerCase().includes(search) &&
-          !String(item.cat).toLowerCase().includes(search)
-        ) return;
+      const stockDisplayText = `${stockVal}${stockUnit ? " " + stockUnit : ""}`;
+      const limitDisplayText = `${item.minLimit}${item.limitUnit ? " " + item.limitUnit : ""}`;
 
-        const statusBadge = getStatusBadge(item);
-
-        const stockVal = activePage === "gudang" ? item.gudang : item.bar;
-        const stockField = activePage === "gudang" ? "gudang" : "bar";
-        const stockUnit = activePage === "gudang" ? item.gudangUnit : item.barUnit;
-        const stockUnitField = activePage === "gudang" ? "gudangUnit" : "barUnit";
-
-        const stockDisplayText = `${stockVal}${stockUnit ? " " + stockUnit : ""}`;
-        const limitDisplayText = `${item.minLimit}${item.limitUnit ? " " + item.limitUnit : ""}`;
-
-        const row = document.createElement("tr");
-        row.className = "hover:bg-slate-50 transition";
-        row.innerHTML = `
+      return `
+        <tr class="hover:bg-slate-50 transition">
           <td class="col-cat p-2.5 font-semibold text-slate-700">${escapeHtml(item.cat)}</td>
           <td class="col-name p-2.5 font-bold text-slate-900">${escapeHtml(item.name)}</td>
           <td class="col-num p-2.5 text-center">
@@ -753,8 +732,68 @@
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </td>
+        </tr>
+      `;
+    }
+
+    function renderTable() {
+      syncCategoryOptions();
+      const container = document.getElementById("categoryTablesContainer");
+      const search = document.getElementById("searchInput").value.toLowerCase().trim();
+      const catFilter = document.getElementById("categoryFilter").value;
+
+      container.innerHTML = "";
+
+      const grouped = new Map();
+      currentData.forEach((item, index) => {
+        const catName = String(item.cat || "").trim() || "(Tanpa Kategori)";
+        if (catFilter !== "ALL" && catName !== catFilter) return;
+        if (
+          search &&
+          !String(item.name).toLowerCase().includes(search) &&
+          !catName.toLowerCase().includes(search)
+        ) return;
+
+        if (!grouped.has(catName)) {
+          grouped.set(catName, []);
+        }
+        grouped.get(catName).push({ item, index });
+      });
+
+      if (grouped.size === 0) {
+        container.innerHTML = `
+          <div class="p-6 text-center text-sm text-slate-500 border border-slate-200 rounded-lg bg-slate-50">
+            Tidak ada data barang yang sesuai dengan filter atau pencarian.
+          </div>
         `;
-        tbody.appendChild(row);
+        return;
+      }
+
+      const headerHtml = getTableHeaderHtml();
+
+      grouped.forEach((entries, catName) => {
+        const section = document.createElement("div");
+        section.className = "category-table-block space-y-2";
+        section.innerHTML = `
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block"></span>
+              ${escapeHtml(catName)}
+            </h3>
+            <span class="text-xs font-semibold text-slate-500">${entries.length} item</span>
+          </div>
+          <div class="table-scroll-wrap overflow-x-auto rounded-lg border border-slate-200">
+            <table class="stock-table w-full text-left text-sm min-w-[700px]">
+              <thead class="bg-slate-800 text-slate-100 uppercase text-xs font-semibold">
+                ${headerHtml}
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                ${entries.map(({ item, index }) => buildItemRowHtml(item, index)).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+        container.appendChild(section);
       });
     }
 
