@@ -1,8 +1,9 @@
-# Laporan Stok Operasional (Stok Harian & Stok Gudang) - v12
+# Laporan Stok Operasional (Stok Harian & Stok Gudang) - v13
 
 Web dashboard interaktif untuk manajemen stok per tanggal 29 September 2026.
 
-## Pembaruan di v12
+## Pembaruan di v13
+- **Tambah Kategori Baru Langsung**: Form tambah kategori baru di modal **Kelola Kategori** (tersimpan otomatis di browser dan langsung muncul di filter kategori serta saran input barang baru).
 - **Pilihan Unit Satuan pada Stok & Limit**: Setiap nilai Stok (Gudang / Bar) dan Limit Terendah dilengkapi dropdown satuan (`gr`, `ml`, `pcs`, serta satuan bawaan lainnya).
 - **Kelola Unit Satuan (Tambah & Hapus)**: Tombol **Kelola Unit** memungkinkan menambah satuan baru maupun menghapus satuan yang tidak digunakan, dan tersimpan otomatis di browser (`localStorage`).
 - **Fitur Sebelumnya Tetap Aktif**: Page terpisah **Stok Harian** (tanpa kolom Stok Gudang) dan **Stok Gudang**, edit kategori/nama barang di fitur, tambah/hapus item & kategori, serta export PNG utuh.

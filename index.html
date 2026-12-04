@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Stok Operasional v12 · Unit Stok & Limit Dinamis</title>
+  <title>Laporan Stok Operasional v13 · Unit Stok & Limit Dinamis</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -104,7 +104,7 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v12 · Unit Stok & Limit Dinamis</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v13 · Unit Stok & Limit Dinamis</span>
         </div>
         <p class="text-xs text-slate-500 mt-0.5">Pilih satuan <strong>gr, ml, pcs</strong> atau kelola unit (tambah/hapus) di stok maupun limit terendah</p>
       </div>
@@ -338,19 +338,26 @@
     </div>
   </div>
 
-  <!-- MODAL KELOLA / GANTI NAMA / HAPUS KATEGORI -->
+  <!-- MODAL KELOLA / TAMBAH / GANTI NAMA / HAPUS KATEGORI -->
   <div id="categoryModal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-slate-200">
       <div class="flex justify-between items-center border-b pb-3">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">Kelola, Ubah Nama & Hapus Kategori</h3>
-          <p class="text-xs text-slate-500">Ubah nama kategori untuk semua item di dalamnya atau hapus kategori yang tidak dipakai.</p>
+          <h3 class="text-lg font-bold text-slate-900">Kelola, Tambah, Ubah Nama & Hapus Kategori</h3>
+          <p class="text-xs text-slate-500">Tambah kategori baru, ubah nama kategori, atau hapus kategori yang tidak dipakai.</p>
         </div>
         <button onclick="closeCategoryModal()" class="text-slate-400 hover:text-slate-700">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
       </div>
-      <div id="categoryManagerList" class="max-h-80 overflow-y-auto divide-y divide-slate-200 border rounded-lg">
+      <form onsubmit="addCategory(event)" class="flex gap-2">
+        <input type="text" id="newCategoryInput" required placeholder="Nama kategori baru (mis: Topping, Dairy, Packaging)" class="flex-1 px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-rose-500">
+        <button type="submit" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold rounded-lg transition shrink-0">
+          + Tambah
+        </button>
+      </form>
+      <p id="categoryFeedback" class="text-xs text-emerald-700 font-medium hidden"></p>
+      <div id="categoryManagerList" class="max-h-72 overflow-y-auto divide-y divide-slate-200 border rounded-lg">
         <!-- Diisi lewat JS -->
       </div>
       <div class="flex justify-end pt-2">
@@ -360,8 +367,9 @@
   </div>
 
   <script>
-    const DATA_STORAGE_KEY = "stok_harian_29sep2026_v12_data";
-    const UNITS_STORAGE_KEY = "stok_harian_29sep2026_v12_units";
+    const DATA_STORAGE_KEY = "stok_harian_29sep2026_v13_data";
+    const UNITS_STORAGE_KEY = "stok_harian_29sep2026_v13_units";
+    const CATEGORIES_STORAGE_KEY = "stok_harian_29sep2026_v13_categories";
     let activePage = "harian"; // "harian" | "gudang"
 
     const defaultUnits = ["gr", "ml", "pcs", "kg", "btl", "roll", "L"];
@@ -419,6 +427,31 @@
     function saveUnits() {
       try {
         localStorage.setItem(UNITS_STORAGE_KEY, JSON.stringify(currentUnits));
+      } catch (e) {}
+    }
+
+    function getDefaultCategories() {
+      return [...new Set(defaultData.map(d => String(d.cat || "").trim()).filter(Boolean))];
+    }
+
+    function loadSavedCategories() {
+      try {
+        const saved = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return [...new Set(parsed.map(c => String(c).trim()).filter(Boolean))];
+          }
+        }
+      } catch (e) {}
+      return getDefaultCategories();
+    }
+
+    let customCategories = loadSavedCategories();
+
+    function saveCategories() {
+      try {
+        localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(customCategories));
       } catch (e) {}
     }
 
@@ -617,12 +650,17 @@
       return `<span class="px-2 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded inline-block">Info</span>`;
     }
 
+    function getAllCategories() {
+      const fromItems = currentData.map(item => String(item.cat || "").trim()).filter(Boolean);
+      return [...new Set([...customCategories, ...fromItems])];
+    }
+
     function syncCategoryOptions() {
       const select = document.getElementById("categoryFilter");
       const datalist = document.getElementById("categorySuggestions");
       const prevSelected = select.value || "ALL";
 
-      const uniqueCats = [...new Set(currentData.map(item => String(item.cat || "").trim()).filter(Boolean))];
+      const uniqueCats = getAllCategories();
 
       select.innerHTML = `<option value="ALL">Semua Kategori</option>` +
         uniqueCats.map(cat => `<option value="${escapeAttr(cat)}">${escapeHtml(cat)}</option>`).join("");
@@ -819,11 +857,23 @@
       }
     }
 
+    function showCategoryFeedback(msg) {
+      const el = document.getElementById("categoryFeedback");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
     function openCategoryModal() {
+      const input = document.getElementById("newCategoryInput");
+      if (input) input.value = "";
+      const fb = document.getElementById("categoryFeedback");
+      if (fb) fb.classList.add("hidden");
       renderCategoryManager();
       const modal = document.getElementById("categoryModal");
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+      if (input) input.focus();
     }
 
     function closeCategoryModal() {
@@ -832,9 +882,34 @@
       modal.classList.remove("flex");
     }
 
+    function addCategory(event) {
+      event.preventDefault();
+      const input = document.getElementById("newCategoryInput");
+      if (!input) return;
+      const catName = input.value.trim();
+      if (!catName) return;
+
+      const exists = getAllCategories().some(c => c.toLowerCase() === catName.toLowerCase());
+      if (exists) {
+        showCategoryFeedback(`Kategori "${catName}" sudah tersedia.`);
+        input.value = "";
+        return;
+      }
+
+      customCategories.push(catName);
+      saveCategories();
+      input.value = "";
+      renderTable();
+      renderCategoryManager();
+      showCategoryFeedback(`Kategori "${catName}" berhasil ditambahkan.`);
+    }
+
     function renderCategoryManager() {
       const container = document.getElementById("categoryManagerList");
       const counts = {};
+      getAllCategories().forEach(cat => {
+        counts[cat] = 0;
+      });
       currentData.forEach(item => {
         const key = String(item.cat || "").trim() || "(Tanpa Kategori)";
         counts[key] = (counts[key] || 0) + 1;
@@ -842,7 +917,7 @@
 
       const cats = Object.keys(counts);
       if (cats.length === 0) {
-        container.innerHTML = `<div class="p-4 text-center text-sm text-slate-500">Tidak ada kategori tersisa.</div>`;
+        container.innerHTML = `<div class="p-4 text-center text-sm text-slate-500">Belum ada kategori. Tambahkan kategori baru di atas.</div>`;
         return;
       }
 
@@ -871,6 +946,10 @@
       const newCatName = inputEl.value.trim();
       if (!newCatName || newCatName === oldCatName) return;
 
+      customCategories = customCategories.map(c => (c === oldCatName ? newCatName : c));
+      if (!customCategories.includes(newCatName)) customCategories.push(newCatName);
+      saveCategories();
+
       currentData.forEach(item => {
         const key = String(item.cat || "").trim() || "(Tanpa Kategori)";
         if (key === oldCatName) {
@@ -880,9 +959,13 @@
       saveData();
       renderTable();
       renderCategoryManager();
+      showCategoryFeedback(`Kategori "${oldCatName}" diubah menjadi "${newCatName}".`);
     }
 
     function deleteCategory(catName) {
+      customCategories = customCategories.filter(c => c !== catName);
+      saveCategories();
+
       currentData = currentData.filter(item => {
         const key = String(item.cat || "").trim() || "(Tanpa Kategori)";
         return key !== catName;
@@ -890,6 +973,7 @@
       saveData();
       renderTable();
       renderCategoryManager();
+      showCategoryFeedback(`Kategori "${catName}" dihapus.`);
     }
 
     function openAddModal() {
@@ -929,6 +1013,10 @@
 
       if (!cat || !name) return;
 
+      if (!customCategories.some(c => c.toLowerCase() === cat.toLowerCase())) {
+        customCategories.push(cat);
+        saveCategories();
+      }
       currentData.push({
         cat,
         name,
@@ -947,8 +1035,10 @@
     function resetData() {
       currentData = defaultData.map(normalizeItem);
       currentUnits = [...defaultUnits];
+      customCategories = getDefaultCategories();
       saveData();
       saveUnits();
+      saveCategories();
       refreshModalUnitSelects();
       renderTable();
     }
