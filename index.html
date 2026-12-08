@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan Stok Operasional v13 · Unit Stok & Limit Dinamis</title>
+  <title>Laporan Stok Operasional v14 · Stok Terpisah & Status Kontras</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -109,7 +109,7 @@
       <div>
         <div class="flex flex-wrap items-center gap-2">
           <h1 class="text-lg sm:text-xl font-bold text-slate-900">Dashboard Manajemen Stok</h1>
-          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v13 · Unit Stok & Limit Dinamis</span>
+          <span class="px-2 py-0.5 text-[11px] font-bold bg-indigo-100 text-indigo-700 rounded-full">v14 · Stok Terpisah & Status Kontras</span>
         </div>
         <p class="text-xs text-slate-500 mt-0.5">Pilih satuan <strong>gr, ml, pcs</strong> atau kelola unit (tambah/hapus) di stok maupun limit terendah</p>
       </div>
@@ -238,7 +238,10 @@
   <div id="addModal" class="no-print fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 border border-slate-200">
       <div class="flex justify-between items-center border-b pb-3">
-        <h3 class="text-lg font-bold text-slate-900">Tambah Item Barang Baru</h3>
+        <div>
+          <h3 id="addModalTitle" class="text-lg font-bold text-slate-900">Tambah Item Barang Baru</h3>
+          <p id="addModalSubtitle" class="text-xs text-slate-500">Khusus untuk daftar Stok Harian (tidak mengubah Stok Gudang)</p>
+        </div>
         <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-700">
           <i class="fa-solid fa-xmark text-lg"></i>
         </button>
@@ -253,20 +256,11 @@
           <label class="block font-semibold text-slate-700 mb-1">Nama Barang</label>
           <input type="text" id="newName" required placeholder="Contoh: Matcha Latte / Cup 14oz" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Stok Gudang</label>
-            <div class="flex gap-1.5">
-              <input type="text" id="newGudangVal" value="0" required placeholder="Angka" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <select id="newGudangUnit" class="px-2 py-2 border border-slate-300 rounded-lg bg-slate-50 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-            </div>
-          </div>
-          <div>
-            <label class="block font-semibold text-slate-700 mb-1">Stok Bar</label>
-            <div class="flex gap-1.5">
-              <input type="text" id="newBarVal" value="0" required placeholder="Angka" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
-              <select id="newBarUnit" class="px-2 py-2 border border-slate-300 rounded-lg bg-slate-50 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
-            </div>
+        <div id="addModalStockWrapper">
+          <label id="newStockLabel" class="block font-semibold text-slate-700 mb-1">Stok Bar (Harian)</label>
+          <div class="flex gap-2">
+            <input type="text" id="newStockVal" value="0" required placeholder="Angka" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <select id="newStockUnit" class="px-3 py-2 border border-slate-300 rounded-lg bg-slate-50 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
           </div>
         </div>
         <div>
@@ -365,7 +359,9 @@
   </div>
 
   <script>
-    const DATA_STORAGE_KEY = "stok_harian_29sep2026_v13_data";
+    const LEGACY_DATA_STORAGE_KEY = "stok_harian_29sep2026_v13_data";
+    const HARIAN_DATA_STORAGE_KEY = "stok_harian_29sep2026_v14_harian_data";
+    const GUDANG_DATA_STORAGE_KEY = "stok_harian_29sep2026_v14_gudang_data";
     const UNITS_STORAGE_KEY = "stok_harian_29sep2026_v13_units";
     const CATEGORIES_STORAGE_KEY = "stok_harian_29sep2026_v13_categories";
     let activePage = "harian"; // "harian" | "gudang"
@@ -467,22 +463,35 @@
       };
     }
 
-    function loadSavedData() {
+    function loadPageData(storageKey) {
       try {
-        const saved = localStorage.getItem(DATA_STORAGE_KEY);
+        const saved = localStorage.getItem(storageKey);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) return parsed.map(normalizeItem);
+        }
+        const legacy = localStorage.getItem(LEGACY_DATA_STORAGE_KEY);
+        if (legacy) {
+          const parsedLegacy = JSON.parse(legacy);
+          if (Array.isArray(parsedLegacy)) return parsedLegacy.map(normalizeItem);
         }
       } catch (e) {}
       return defaultData.map(normalizeItem);
     }
 
-    let currentData = loadSavedData();
+    let dataByPage = {
+      harian: loadPageData(HARIAN_DATA_STORAGE_KEY),
+      gudang: loadPageData(GUDANG_DATA_STORAGE_KEY)
+    };
 
-    function saveData() {
+    function getActiveData() {
+      return dataByPage[activePage];
+    }
+
+    function saveData(targetPage = activePage) {
       try {
-        localStorage.setItem(DATA_STORAGE_KEY, JSON.stringify(currentData));
+        const key = targetPage === "gudang" ? GUDANG_DATA_STORAGE_KEY : HARIAN_DATA_STORAGE_KEY;
+        localStorage.setItem(key, JSON.stringify(dataByPage[targetPage]));
       } catch (e) {}
     }
 
@@ -500,12 +509,13 @@
     }
 
     function refreshModalUnitSelects() {
-      const gSel = document.getElementById("newGudangUnit");
-      const bSel = document.getElementById("newBarUnit");
+      const sSel = document.getElementById("newStockUnit");
       const lSel = document.getElementById("newMinLimitUnit");
       const fallback = currentUnits[0] || "pcs";
-      if (gSel) gSel.innerHTML = getUnitOptionsHtml(currentUnits.includes("pcs") ? "pcs" : fallback);
-      if (bSel) bSel.innerHTML = getUnitOptionsHtml(currentUnits.includes("gr") ? "gr" : fallback);
+      const defaultStockUnit = activePage === "gudang"
+        ? (currentUnits.includes("pcs") ? "pcs" : fallback)
+        : (currentUnits.includes("gr") ? "gr" : fallback);
+      if (sSel) sSel.innerHTML = getUnitOptionsHtml(defaultStockUnit);
       if (lSel) lSel.innerHTML = getUnitOptionsHtml(currentUnits.includes("pcs") ? "pcs" : fallback);
     }
 
@@ -635,19 +645,19 @@
 
       if (numVal !== null) {
         if (numVal <= 0) {
-          return `<span class="px-2 py-1 bg-rose-100 text-rose-800 text-xs font-semibold rounded inline-block">Habis</span>`;
+          return `<span class="px-2.5 py-1 bg-[#ff002b] text-white text-xs font-extrabold rounded shadow-sm shadow-red-500/40 inline-block tracking-wide">Habis</span>`;
         }
         if (numVal <= limit) {
-          return `<span class="px-2 py-1 bg-amber-100 text-amber-800 text-xs font-semibold rounded inline-block">Kritis (&le; ${limit}${escapeHtml(lUnit)})</span>`;
+          return `<span class="px-2.5 py-1 bg-[#ff1744] text-white text-xs font-extrabold rounded shadow-sm shadow-red-500/40 inline-block tracking-wide">Kritis (&le; ${limit}${escapeHtml(lUnit)})</span>`;
         }
-        return `<span class="px-2 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded inline-block">Aman</span>`;
+        return `<span class="px-2.5 py-1 bg-[#00e676] text-slate-950 text-xs font-extrabold rounded shadow-sm shadow-emerald-400/40 inline-block tracking-wide">Aman</span>`;
       }
 
-      return `<span class="px-2 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded inline-block">Info</span>`;
+      return `<span class="px-2.5 py-1 bg-slate-100 text-slate-700 text-xs font-semibold rounded inline-block">Info</span>`;
     }
 
     function getAllCategories() {
-      const fromItems = currentData.map(item => String(item.cat || "").trim()).filter(Boolean);
+      const fromItems = getActiveData().map(item => String(item.cat || "").trim()).filter(Boolean);
       return [...new Set([...customCategories, ...fromItems])];
     }
 
@@ -745,7 +755,7 @@
       container.innerHTML = "";
 
       const grouped = new Map();
-      currentData.forEach((item, index) => {
+      getActiveData().forEach((item, index) => {
         const catName = String(item.cat || "").trim() || "(Tanpa Kategori)";
         if (catFilter !== "ALL" && catName !== catFilter) return;
         if (
@@ -800,9 +810,9 @@
     function updateField(index, field, value) {
       if (field === "minLimit") {
         const num = Number(value);
-        currentData[index].minLimit = Number.isFinite(num) && num >= 0 ? num : 0;
+        getActiveData()[index].minLimit = Number.isFinite(num) && num >= 0 ? num : 0;
       } else {
-        currentData[index][field] = value;
+        getActiveData()[index][field] = value;
       }
       saveData();
       renderTable();
@@ -826,7 +836,7 @@
       const container = document.getElementById("deleteItemManagerList");
       const keyword = (document.getElementById("deleteItemSearch")?.value || "").toLowerCase().trim();
 
-      const matching = currentData
+      const matching = getActiveData()
         .map((item, index) => ({ item, index }))
         .filter(({ item }) => {
           if (!keyword) return true;
@@ -845,7 +855,7 @@
         <div class="p-3 flex items-center justify-between gap-3 bg-white hover:bg-slate-50">
           <div class="min-w-0">
             <div class="font-bold text-slate-800 text-sm truncate">${escapeHtml(item.name || "(Tanpa Nama)")}</div>
-            <div class="text-xs text-slate-500">Kategori: ${escapeHtml(item.cat || "(Tanpa Kategori)")} · Bar: ${escapeHtml(item.bar)} ${escapeHtml(item.barUnit)} · Gudang: ${escapeHtml(item.gudang)} ${escapeHtml(item.gudangUnit)}</div>
+            <div class="text-xs text-slate-500">Kategori: ${escapeHtml(item.cat || "(Tanpa Kategori)")} · ${activePage === "gudang" ? `Stok Gudang: ${escapeHtml(item.gudang)} ${escapeHtml(item.gudangUnit)}` : `Stok Bar: ${escapeHtml(item.bar)} ${escapeHtml(item.barUnit)}`}</div>
           </div>
           <button onclick="deleteItem(${index})" class="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold rounded-lg transition flex items-center gap-1.5 shrink-0">
             <i class="fa-solid fa-trash-can"></i> Hapus
@@ -855,7 +865,7 @@
     }
 
     function openEditItemModal(index) {
-      const item = currentData[index];
+      const item = getActiveData()[index];
       if (!item) return;
       document.getElementById("editItemIndex").value = index;
       document.getElementById("editItemCat").value = item.cat || "";
@@ -877,17 +887,17 @@
       const index = Number(document.getElementById("editItemIndex").value);
       const cat = document.getElementById("editItemCat").value.trim();
       const name = document.getElementById("editItemName").value.trim();
-      if (!Number.isInteger(index) || !currentData[index] || !cat || !name) return;
+      if (!Number.isInteger(index) || !getActiveData()[index] || !cat || !name) return;
 
-      currentData[index].cat = cat;
-      currentData[index].name = name;
+      getActiveData()[index].cat = cat;
+      getActiveData()[index].name = name;
       saveData();
       closeEditItemModal();
       renderTable();
     }
 
     function deleteItem(index) {
-      currentData.splice(index, 1);
+      getActiveData().splice(index, 1);
       saveData();
       renderTable();
       const deleteModal = document.getElementById("deleteItemModal");
@@ -949,7 +959,7 @@
       getAllCategories().forEach(cat => {
         counts[cat] = 0;
       });
-      currentData.forEach(item => {
+      getActiveData().forEach(item => {
         const key = String(item.cat || "").trim() || "(Tanpa Kategori)";
         counts[key] = (counts[key] || 0) + 1;
       });
@@ -989,7 +999,7 @@
       if (!customCategories.includes(newCatName)) customCategories.push(newCatName);
       saveCategories();
 
-      currentData.forEach(item => {
+      getActiveData().forEach(item => {
         const key = String(item.cat || "").trim() || "(Tanpa Kategori)";
         if (key === oldCatName) {
           item.cat = newCatName;
@@ -1005,7 +1015,7 @@
       customCategories = customCategories.filter(c => c !== catName);
       saveCategories();
 
-      currentData = currentData.filter(item => {
+      dataByPage[activePage] = getActiveData().filter(item => {
         const key = String(item.cat || "").trim() || "(Tanpa Kategori)";
         return key !== catName;
       });
@@ -1024,9 +1034,14 @@
       } else {
         document.getElementById("newCat").value = "";
       }
+      document.getElementById("addModalSubtitle").textContent = activePage === "gudang"
+        ? "Khusus untuk daftar Stok Gudang (tidak mengubah Stok Harian)"
+        : "Khusus untuk daftar Stok Harian (tidak mengubah Stok Gudang)";
+      document.getElementById("newStockLabel").textContent = activePage === "gudang"
+        ? "Stok Gudang"
+        : "Stok Bar (Harian)";
       document.getElementById("newName").value = "";
-      document.getElementById("newGudangVal").value = "0";
-      document.getElementById("newBarVal").value = "0";
+      document.getElementById("newStockVal").value = "0";
       document.getElementById("newMinLimitVal").value = "1";
       modal.classList.remove("hidden");
       modal.classList.add("flex");
@@ -1043,10 +1058,8 @@
       event.preventDefault();
       const cat = document.getElementById("newCat").value.trim();
       const name = document.getElementById("newName").value.trim();
-      const gudang = document.getElementById("newGudangVal").value.trim() || "0";
-      const gudangUnit = document.getElementById("newGudangUnit").value || "";
-      const bar = document.getElementById("newBarVal").value.trim() || "0";
-      const barUnit = document.getElementById("newBarUnit").value || "";
+      const stockVal = document.getElementById("newStockVal").value.trim() || "0";
+      const stockUnit = document.getElementById("newStockUnit").value || "";
       const minLimit = Number(document.getElementById("newMinLimitVal").value);
       const limitUnit = document.getElementById("newMinLimitUnit").value || "";
 
@@ -1056,13 +1069,13 @@
         customCategories.push(cat);
         saveCategories();
       }
-      currentData.push({
+      getActiveData().push({
         cat,
         name,
-        gudang,
-        gudangUnit,
-        bar,
-        barUnit,
+        gudang: activePage === "gudang" ? stockVal : "0",
+        gudangUnit: activePage === "gudang" ? stockUnit : (currentUnits[0] || "pcs"),
+        bar: activePage === "harian" ? stockVal : "0",
+        barUnit: activePage === "harian" ? stockUnit : (currentUnits[0] || "gr"),
         minLimit: Number.isFinite(minLimit) && minLimit >= 0 ? minLimit : 1,
         limitUnit
       });
@@ -1072,10 +1085,12 @@
     }
 
     function resetData() {
-      currentData = defaultData.map(normalizeItem);
+      dataByPage.harian = defaultData.map(normalizeItem);
+      dataByPage.gudang = defaultData.map(normalizeItem);
       currentUnits = [...defaultUnits];
       customCategories = getDefaultCategories();
-      saveData();
+      saveData("harian");
+      saveData("gudang");
       saveUnits();
       saveCategories();
       refreshModalUnitSelects();
