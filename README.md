@@ -1,13 +1,11 @@
-# Laporan Stok Operasional (Stok Harian & Stok Gudang) - v14
+# Laporan Stok Operasional (Stok Harian & Stok Gudang) - v15
 
-Web dashboard interaktif untuk manajemen stok per tanggal 29 September 2026.
+Web dashboard interaktif untuk manajemen stok harian dan gudang.
 
-## Pembaruan di v14
-- **Data Stok Harian & Stok Gudang Terpisah Penuh**: Perubahan item, kategori, satuan, limit, maupun jumlah stok di **Page Stok Harian (Bar)** tidak akan memengaruhi atau mengubah data di **Page Stok Gudang**, dan sebaliknya.
-- **Warna Status Kontras Tinggi (Cerah Strong)**:
-  - **Aman**: Hijau terang cerah *strong* (`#00e676`) dengan teks gelap tebal.
-  - **Kritis & Habis**: Merah *strong* sangat cerah (`#ff1744` & `#ff002b`) dengan teks putih tebal agar langsung mencolok.
-- **Fitur Sebelumnya Tetap Aktif**: Kelola kategori, pilihan unit satuan (`gr`, `ml`, `pcs`, dll.), kelola unit satuan, tabel terpisah per kategori, edit kategori/nama barang, serta export PNG utuh.
+## Pembaruan di v15
+- **Tanggal Laporan Bisa Diubah Langsung**: Klik kolom tanggal di kanan atas laporan untuk memilih tanggal berapa pun (otomatis terisi tanggal hari ini secara default, tersimpan di browser, tampil rapi dalam format Indonesia saat di-export PNG atau dicetak PDF, serta ikut masuk ke nama file PNG).
+- **Data Stok Harian & Stok Gudang Terpisah Penuh**: Perubahan item maupun jumlah stok di **Page Stok Harian (Bar)** tidak akan mengubah data di **Page Stok Gudang**.
+- **Warna Status Kontras Tinggi (Cerah Strong)**: Hijau cerah *strong* untuk **Aman** dan merah *strong* sangat cerah untuk **Kritis & Habis**.
 
 ## Cara Deploy via GitHub Pages
 1. Ekstrak file ZIP lalu unggah `index.html` baru ke repository GitHub Anda (timpa file lama).
